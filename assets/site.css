@@ -442,6 +442,11 @@ html:not(.js) .filters { display: none; }
 .f-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1.75rem; margin-top: 1.5rem; }
 .f-foot .back { margin-top: 0; }
 .f-foot a { display: inline-flex; align-items: center; min-height: 44px; font: 700 .9375rem/1 var(--sans); }
+.share { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
+.share p { flex: 1 1 100%; margin: 0; font-weight: 700; }
+.share-note { margin-top: 1rem; font-weight: 700; }
+.copy-status { color: var(--muted); font-size: .9375rem; }
+.copy-url { flex: 1 1 100%; min-height: 44px; padding: 0 .75rem; border: 1.5px solid var(--line); border-radius: .75rem; background: #fff; color: var(--ink); font: inherit; }
 
 /* 404: the search box and lane links under the headline */
 .hero .search { margin-top: 2rem; }

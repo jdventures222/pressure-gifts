@@ -91,14 +91,20 @@
       if (moved) h.focus();
     }
 
-    // The answers ride in the URL (?for=&budget=&like=) so a result set can be shared and reloaded. Other params stay.
-    function sync() {
-      const p = new URLSearchParams(location.search);
-      for (const k of ['for', 'budget', 'like']) p.delete(k);
+    function answerParams() {
+      const p = new URLSearchParams();
       if (picks.lane || picks.who) p.set('for', picks.lane || picks.who);
       if (picks.budget) p.set('budget', picks.budget);
       if (picks.age != null) p.set('like', 'age-' + picks.age);
       else if ('interest' in picks) p.set('like', picks.interest || 'any');
+      return p;
+    }
+
+    // The answers ride in the URL (?for=&budget=&like=) so a result set can be shared and reloaded. Other params stay.
+    function sync() {
+      const p = new URLSearchParams(location.search);
+      for (const k of ['for', 'budget', 'like']) p.delete(k);
+      for (const [k, v] of answerParams()) p.set(k, v);
       const q = p.toString();
       try { history.replaceState(null, '', location.pathname + (q ? '?' + q : '')); } catch (e) {}
     }
@@ -168,6 +174,12 @@
       const kids = [el('div', { class: 'r-head' }, h, el('ul', { class: 'answers', 'aria-label': 'Your answers' },
         ...answers.map(([k, v]) => el('li', {}, el('span', {}, k), ' ' + v))), change),
         el('ul', { class: 'picks fit3' }, ...list.map((it) => card(it, data.tag)))];
+      // The copied link carries the answers only, never ?ch=, so the group's clicks use the default tracking ID.
+      kids.push(el('div', { class: 'share' },
+        el('p', {}, picks.lane === 'gift-exchange' ? 'Running the exchange? Send everyone this link so the whole group sees the same picks.'
+          : 'Shopping with someone? This link opens the same picks.'),
+        el('button', { type: 'button', class: 'btn btn-outline copy-link', 'data-url': location.origin + location.pathname + '?' + answerParams() }, 'Copy the link'),
+        el('span', { class: 'copy-status', role: 'status' })));
       const foot = el('div', { class: 'f-foot' }, button('Back', 'back', () => { delete picks.age; delete picks.interest; step3(); }));
       if (lane) foot.append(el('a', { href: '/' + lane.id + '/under-' + picks.budget + '/' }, 'See all ' + lane.noun.toLowerCase() + ' under $' + picks.budget));
       kids.push(foot);
