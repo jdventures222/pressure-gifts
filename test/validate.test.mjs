@@ -147,6 +147,32 @@ test('rejects the final verifier\'s copy gaps: #1, award-winning, price words, "
   })]), [], 'sizes, product numbers and ordinary words pass');
 });
 
+test('rejects the post-launch copy gaps: USD first, star ratings, "highly rated", "beloved", "best you can buy", invisible characters and minus signs', () => {
+  for (const phrase of ['Highly rated', 'a highly-rated grater', '5-star', 'a 5 star mug', 'Five-star reviews', 'beloved by cooks',
+    'the best grater you can buy', 'Best mug money can buy', 'the best zester on the market', 'highly\u00A0rated', 'highly\u2010rated',
+    'a 5\u00A0star mug', 'a 5  star mug', 'a five\u2011star mug', '4.5-star', 'the best pan you can\u00A0buy', 'best pan on the  market',
+    'best 10.5 inch pan you can buy', 'a 5\u2605 mug', 'rated \u2606\u2606\u2606']) {
+    rejects([good({ blurb: `Holds coffee. ${phrase}.` })], /blurb makes a claim we cannot back/);
+    rejects([good({ title: `${phrase} mug` })], /title makes a claim we cannot back/);
+  }
+  const PRICE = 'must not show a price', DASH = 'must not contain an em or en dash', HIDDEN = 'must not contain an invisible character';
+  for (const [text, why] of [['USD 9', PRICE], ['usd9', PRICE], ['USD \uFF19', PRICE], ['USD: 9', PRICE], ['USD-9', PRICE], ['(USD) 9', PRICE],
+    ['U.S.D. 9', PRICE], ['$\u200B9', HIDDEN], ['top\u200Brated', HIDDEN], ['soft\u00ADhyphen', HIDDEN], ['$\u034F9', HIDDEN], ['$\uFE0F9', HIDDEN],
+    ['$\u31649', HIDDEN], ['$\u28009', HIDDEN], ['a \u2212 b', DASH], ['a \uFE63 b', DASH]]) {
+    for (const field of ['title', 'blurb', 'interests', 'recipients']) {
+      const value = field === 'title' || field === 'blurb' ? `Mug ${text}` : [text];
+      rejects([good({ [field]: value })], new RegExp(`${field}(?:\\[0\\])? ${why}`));
+    }
+  }
+  assert.deepEqual(validateRows([good({
+    title: 'Star Wars Star Map Poster',
+    blurb: 'Players pick a sushi card and pass the rest, building the best meal over three quick rounds.',
+    interests: ['astronomy', 'USDA recipes'],
+  })]), [], 'an ordinary "best", a star that is not a rating and USDA pass');
+  assert.deepEqual(validateRows([good({ title: 'Five Star Spiral Notebook', blurb: 'Two stars and a moon on the cover. The best part: you can buy refills.' })]), [],
+    'a brand name, stars that are not a rating and "best" in another clause pass');
+});
+
 test('one ASIN keeps one title across lanes', () => {
   rejects([good(), good({ lane: 'kitchen', title: 'A sturdy mug, 16 oz' })], /title differs from row 1, which links the same product/);
   assert.deepEqual(validateRows([good(), good({ lane: 'kitchen' })]), []);

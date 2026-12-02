@@ -22,10 +22,14 @@ const ASIN_RE = /^(B0[0-9A-Z]{8}|[0-9]{9}[0-9X])$/;
 const TAG_RE = /^[a-z0-9]+-2[0-9]$/;
 const FORBIDDEN_KEY_RE = /price|image|img|photo|rating/i;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-// "$" in any width, then a digit in any width; or a sum spelled with USD or dollars.
-const PRICE_RE = /[$\uFF04\uFE69]\s*[\d\uFF10-\uFF19]|\b\d+(?:\.\d+)?\s*(?:usd|dollars?)\b/i;
-// Figure, en, em and horizontal bar dashes, plus the two- and three-em, small and vertical forms.
-const DASH_RE = /[\u2012-\u2015\u2E3A\u2E3B\uFE31\uFE32\uFE58]/;
+// "$" in any width, then a digit in any width; or a sum spelled with USD (before or after it, U.S.D. too) or dollars.
+const PRICE_RE = /[$\uFF04\uFE69]\s*[\d\uFF10-\uFF19]|\b\d+(?:\.\d+)?\s*(?:usd|dollars?)\b|\bu\.?s\.?d\.?\W{0,3}[\d\uFF10-\uFF19]/i;
+// Figure, en, em and horizontal bar dashes, plus the two- and three-em, small and vertical forms, and the minus
+// signs that read as a dash.
+const DASH_RE = /[\u2012-\u2015\u2212\u2E3A\u2E3B\uFE31\uFE32\uFE58\uFE63]/;
+// Characters that draw nothing (format characters, default-ignorables such as joiners and variation selectors, and the
+// blank braille cell), which can split "$" from its digit or a claim word.
+const INVISIBLE_RE = /[\p{Cf}\p{Default_Ignorable_Code_Point}\u2800]/u;
 const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
 // Price talk with no "$": a sale or a discount, slang, a sum spelled out, or a bare price-like number ("19.99", but
 // not a size such as "10.25-inch").
@@ -33,7 +37,7 @@ const NUM_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twe
 const PRICE_WORDS_RE = new RegExp(`\\bon[- ]sale\\b|%\\s*off\\b|\\bpercent\\s+off\\b|\\bbucks\\b|\\b${NUM_WORD}(?:[- ]${NUM_WORD})*[\\s-]+dollars?\\b|` +
   '\\b\\d+\\.\\d{2}\\b(?!\\s*-?\\s*(?:inch(?:es)?|oz|ounces?|qt|quarts?|cups?|lbs?|pounds?|mm|cm|ft|feet|ml|l|liters?|gal(?:lons?)?)\\b)', 'i');
 // Popularity, quality and price claims we cannot back, in a title or a blurb: say what the product is and does.
-const CLAIM_RE = /\b(?:lov(?:e|ed|es)|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?|award[- ]?winn(?:ing|ers?))\b|#\s*1\b/i;
+const CLAIM_RE = /\b(?:lov(?:e|ed|es)|beloved|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|highly[- ]rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?|award[- ]?winn(?:ing|ers?)|[1-5](?:\.\d)?[- ]?stars?|(?:four|five)-stars?)\b|#\s*1\b|[\u2605\u2606\u2B50]|\bbest\b(?:[^.!?:;]|\.\d){0,40}\b(?:you can buy|money can buy|on the market)\b/i;
 // Hype the design rules ban: no "!" and no "elevate".
 const LOUD_RE = /!|\belevat(?:e|es|ed|ing)\b/i;
 // Product names that hold a claim word as part of the name.
@@ -51,6 +55,7 @@ function checkChars(value, name, err) {
   if (words) err(`${name} must not name a price, a sale or a discount ("${words[0]}")`);
   if (DASH_RE.test(value) || value.includes('--')) err(`${name} must not contain an em or en dash, or "--" for one`);
   if (EMOJI_RE.test(value)) err(`${name} must not contain an emoji`);
+  if (INVISIBLE_RE.test(value)) err(`${name} must not contain an invisible character (U+${value.match(INVISIBLE_RE)[0].codePointAt(0).toString(16).toUpperCase().padStart(4, '0')})`);
 }
 
 function checkText(value, name, max, err) {
@@ -95,7 +100,7 @@ export function validateRows(rows, labels = [], now = new Date()) {
     for (const field of ['title', 'blurb']) {
       const v = row[field];
       if (typeof v !== 'string') continue;
-      const claim = v.replace(NAMES_RE, '').match(CLAIM_RE);
+      const claim = v.replace(NAMES_RE, '').replace(/[\u2010\u2011]/g, '-').replace(/\s+/g, ' ').match(CLAIM_RE);
       if (claim) err(`${field} makes a claim we cannot back ("${claim[0]}"); say what the product is and does`);
       const loud = v.match(LOUD_RE);
       if (loud) err(`${field} uses "${loud[0]}"; say it plainly, with no "!" and no "elevate"`);
@@ -248,9 +253,28 @@ function cssRules(css) {
   const walk = (from, to, skip) => {
     let i = from;
     while (i < to) {
-      const open = src.indexOf('{', i);
+      // Read as browsers do: a "{" in a quoted or escaped selector value is not the body, a string ends at a newline,
+      // a quote inside an unquoted url() starts none, and a statement at-rule (@import ...;) ends at its ";", so the
+      // next rule's selector starts after it.
+      let open = -1;
+      let start = i;
+      for (let k = i, q = null, lead = ''; k < to; k++) {
+        const ch = src[k];
+        if (!lead && !/[\s;}]/.test(ch)) lead = ch;
+        if (ch === '\\') k++;
+        else if (q) { if (ch === q || ch === '\n' || ch === '\r' || ch === '\f') q = null; } else if (ch === '"' || ch === "'") q = ch;
+        else if (/^url\(\s*[^'"\s)]/i.test(src.slice(k, k + 6)) && !/[\w-]/.test(src[k - 1] || '')) {
+          const close = src.indexOf(')', k);
+          if (close > k && close < to) k = close;
+        } else if (ch === ';' && lead === '@') { start = k + 1; lead = ''; }
+        else if (ch === '{') { open = k; break; }
+      }
+      if (open < 0) {
+        open = src.indexOf('{', i);
+        start = i;
+      }
       if (open < 0 || open >= to) return;
-      const prelude = src.slice(i, open).replace(/^[\s;}]+/, '').trim();
+      const prelude = src.slice(start, open).replace(/^[\s;}]+/, '').trim();
       let depth = 1;
       let j = open + 1;
       for (let q = null; j < to && depth; j++) {

@@ -187,6 +187,20 @@ test('the audit checks every selector that names the strip or the footer, and a 
   }
   caught(css('[*|lang="en" i] p{display:none}'), /could hide the footer sentence/);
   caught(css('[*|lang = en] p{display:none}'), /could hide the footer sentence/);
+  // Round 6: a "{" inside a quoted or escaped selector value, and a statement at-rule before the rule.
+  for (const rule of [':not([x="{"]) span{display:none}', ':not([x=\\{]) span{display:none}', '.strip:not([x="{"]){display:none}',
+    '@x; .strip{display:none}', '@import url(x.css); .strip{display:none}', '@charset "utf-8"; .strip{display:none}',
+    '@media screen{@x; .strip{display:none}}', '@x "a;b"; .strip{display:none}']) {
+    caught(css(rule), /could hide the disclosure strip/);
+  }
+  // Round 7: a string that a newline ends, and a quote inside an unquoted url().
+  for (const rule of ['@x "a\n;.a{}\n.strip{display:none}', '.a "x\n{}\n.strip{display:none}', ".a[x='b\n]{}\n.strip{display:none}",
+    "@import url(x'y); .strip{display:none}", '@x "a\n;.strip{display:none}']) {
+    caught(css(rule), /could hide the disclosure strip/);
+  }
+  for (const head of ['@charset "utf-8;\n', '@import "reset.css;\n']) {
+    caught(plant('assets/site.css', (s) => `${head}${s}\n.strip{display:none}\n`), /could hide the disclosure strip/);
+  }
   caught(css('.strip .wrap{background-image:url()}'), /the disclosure strip sits on a background image/);
   caught(css('footer.site{background:url() #15181E}'), /the footer sentence sits on a background image/);
   for (const rule of ['.strip a{background-image:linear-gradient(#fff,#fff)}', '.card{background-image:linear-gradient(#fff,#fff)}', '.strip{background-image:none}']) {
