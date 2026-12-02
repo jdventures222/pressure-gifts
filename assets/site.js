@@ -1,10 +1,12 @@
-// Swaps in the tracking ID for the channel a visitor came from (?ch=x, ?ch=reddit or ?ch=rd), at click time.
-// The link stays a plain amazon.com/dp URL; only its tag changes.
+// Swaps in the tracking ID for the channel a visitor came from (?ch=x, reddit, pinterest, tiktok or youtube,
+// or the short rd, pin, tt or yt), at click time. The link stays a plain amazon.com/dp URL; only its tag changes.
 (() => {
-  const TAGS = {"x":"pressuregiftsx-20","reddit":"pressuregiftsrd-20"};
-  const known = (c) => c === 'x' || c === 'reddit';
+  const TAGS = {"x":"pressuregiftsx-20","reddit":"pressuregiftsrd-20","pinterest":"pressuregiftspin-20","tiktok":"pressuregiftstt-20","youtube":"pressuregiftsyt-20"};
+  const SHORT = { rd: 'reddit', pin: 'pinterest', tt: 'tiktok', yt: 'youtube' };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const known = (c) => has(TAGS, c);
   const q = new URLSearchParams(location.search).get('ch');
-  let ch = q === 'rd' ? 'reddit' : q;
+  let ch = has(SHORT, q) ? SHORT[q] : q;
   try {
     if (known(ch)) sessionStorage.setItem('gf-ch', ch);
     else ch = sessionStorage.getItem('gf-ch');
