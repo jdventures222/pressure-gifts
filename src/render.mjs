@@ -455,7 +455,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 <section aria-labelledby="h-who"><h2 id="h-who">Who this site is for</h2>
 <p>${AUDIENCE_LINE}: parents, relatives, coworkers and anyone running a gift exchange. It is not meant for children under 13, and it has no accounts, games or sign-ups.</p></section>
 <section aria-labelledby="h-pick"><h2 id="h-pick">How we pick</h2>
-<p>We chose every gift here ourselves and wrote each note in our own words. Each pick names who it suits: the ages for a toy, and a person such as a coworker for the rest.</p></section>
+<p>We chose every gift here ourselves and wrote each note in our own words. Each pick names who it suits: the ages for a toy, and for the rest a person, a group or a household, such as a coworker, family or a new home.</p></section>
 <section aria-labelledby="h-budget"><h2 id="h-budget">How the budgets work</h2>
 <p>Each gift sits in a budget by the price we saw when we checked it. For most picks that was the price on Amazon. For some it was the price at another store, such as Walmart, Kroger or Best Buy, at the maker's own shop, or in an article or price tracker that listed it. Some sit one band up, because we round up when a price is close to a band's limit or briefly marked down.</p>
 <p>Amazon sets the price and it can change at any time, so the price on the Amazon listing is the one that counts.</p>

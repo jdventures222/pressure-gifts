@@ -95,3 +95,34 @@ test('a template that drops the footer sentence fails the --release audit and wr
   assert.equal(normal.status, 0, normal.stderr);
   assert.match(normal.stderr, /warning: audit: index\.html: footer lacks/);
 });
+
+test('each of the final verifier\'s hiding tricks, planted in the templates, fails --release and writes nothing', () => {
+  const copy = path.join(dir, 'repo-copy-tricks');
+  fs.cpSync(ROOT, copy, { recursive: true, filter: (src) => !/[\\/](\.git|node_modules|dist)$/.test(src) });
+  const strip = '<div class="strip"><div class="wrap"><span>${STRIP_LINE}</span> <a href="/about/">How this works</a></div></div>';
+  const plants = [
+    ['site.css', (s) => `${s}\n@media not print{.strip{display:none}}\n`, /CSS \.strip \{ display: none \} could hide the disclosure strip/],
+    ['site.css', (s) => `${s}\n@media print, (max-width:40rem){footer.site p{display:none}}\n`, /could hide the footer sentence/],
+    ['site.css', (s) => `${s}\n.strip{font-size:clamp(.25rem,1vw,.8125rem)}\n`, /font-size: clamp\(\.25rem,1vw,\.8125rem\) \} could hide the disclosure strip/],
+    ['site.css', (s) => `${s}\nfooter.site p{color:var(--ink)}\n`, /the footer sentence could be colored like its background/],
+    ['site.css', (s) => `${s}\nhtml[lang="en" i] .strip{display:none}\n`, /CSS html\[lang="en" i\] \.strip \{ display: none \} could hide the disclosure strip/],
+    ['site.css', (s) => `${s}\n:not([x="]("]) span{display:none}\n`, /CSS :not\(\[x="\]\("\]\) span \{ display: none \} could hide the disclosure strip/],
+    ['site.css', (s) => `${s}\n.strip{background-image:linear-gradient(#fff,#fff)}\n`, /the disclosure strip sits on a background image the audit cannot read/],
+    ['site.css', (s) => `${s}\n.strip{background:transparent}\n`, /the disclosure strip could be colored like its background: .* on transparent over/],
+    ['render.mjs', (s) => s.replace(strip, `<noscript>${strip}</noscript>`), /the disclosure strip sits in a <noscript>/],
+    ['render.mjs', (s) => s.replace('<p>${FOOTER_LINE}</p>', '<details><summary>More</summary><p>${FOOTER_LINE}</p></details>'), /the footer sentence sits in a <details>/],
+    ['picks.js', (s) => s.replace("el('h3', {}, it.t)", "Object.assign(el('h3', {}), { innerHTML: it.t })"), /a script-drawn card sets innerHTML/],
+  ];
+  for (const [name, fn, re] of plants) {
+    const file = path.join(copy, 'src', name);
+    const before = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(file, fn(before));
+    assert.notEqual(fs.readFileSync(file, 'utf8'), before, `the planted break in ${name} must land`);
+    const out = path.join(dir, 'tricks-out');
+    const r = spawnSync(process.execPath, [path.join(copy, 'build.mjs'), '--release', '--catalog', FIXTURES, '--out', out], { encoding: 'utf8' });
+    fs.writeFileSync(file, before);
+    assert.notEqual(r.status, 0, `${re} built anyway`);
+    assert.match(r.stderr, re);
+    assert.ok(!fs.existsSync(out));
+  }
+});

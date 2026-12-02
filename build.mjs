@@ -27,20 +27,29 @@ const PRICE_RE = /[$\uFF04\uFE69]\s*[\d\uFF10-\uFF19]|\b\d+(?:\.\d+)?\s*(?:usd|d
 // Figure, en, em and horizontal bar dashes, plus the two- and three-em, small and vertical forms.
 const DASH_RE = /[\u2012-\u2015\u2E3A\u2E3B\uFE31\uFE32\uFE58]/;
 const EMOJI_RE = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
+// Price talk with no "$": a sale or a discount, slang, a sum spelled out, or a bare price-like number ("19.99", but
+// not a size such as "10.25-inch").
+const NUM_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand)';
+const PRICE_WORDS_RE = new RegExp(`\\bon[- ]sale\\b|%\\s*off\\b|\\bpercent\\s+off\\b|\\bbucks\\b|\\b${NUM_WORD}(?:[- ]${NUM_WORD})*[\\s-]+dollars?\\b|` +
+  '\\b\\d+\\.\\d{2}\\b(?!\\s*-?\\s*(?:inch(?:es)?|oz|ounces?|qt|quarts?|cups?|lbs?|pounds?|mm|cm|ft|feet|ml|l|liters?|gal(?:lons?)?)\\b)', 'i');
 // Popularity, quality and price claims we cannot back, in a title or a blurb: say what the product is and does.
-const CLAIM_RE = /\b(?:lov(?:e|ed|es)|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?)\b/i;
+const CLAIM_RE = /\b(?:lov(?:e|ed|es)|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?|award[- ]?winn(?:ing|ers?))\b|#\s*1\b/i;
+// Hype the design rules ban: no "!" and no "elevate".
+const LOUD_RE = /!|\belevat(?:e|es|ed|ing)\b/i;
 // Product names that hold a claim word as part of the name.
 const NAMES_RE = /\bMonopoly Deal\b/g;
-// Lines aimed at a child: "kids," or "hey kids", "ask your parents", "you'll love". The site is for adult buyers, so a
-// toy's copy never speaks to the reader at all.
-const CHILD_RE = /\b(?:hey|calling all|attention)\s+(?:kids|boys|girls|kiddos?)\b|\b(?:kids|boys|girls|kiddos?)\s*[,!]|\bask\s+(?:your|a)\s+(?:mom|mum|dad|parents?|grown[- ]?ups?|grandparents?)\b|\byou(?:'|\u2019)?ll\s+love\b/i;
+// Lines aimed at a child: "kids," or "Kids:" or "hey kids", "ask your parents", "show this to a grown-up", "you'll
+// love". The site is for adult buyers, so a toy's copy never speaks to the reader at all.
+const CHILD_RE = /\b(?:hey|calling all|attention)\s+(?:kids|boys|girls|kiddos?)\b|\b(?:kids|boys|girls|kiddos?)(?:\s*[,!:]|\s+-\s)|\b(?:ask|show|tell)\s+(?:(?:this|it)\s+to\s+)?(?:your|a)\s+(?:mom|mum|dad|parents?|grown[- ]?ups?|grandparents?)\b|\byou(?:'|\u2019)?ll\s+love\b/i;
 const YOU_RE = /\b(?:you|your|yours|you'?(?:ll|re|ve|d)|you\u2019(?:ll|re|ve|d))\b/i;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 // Every catalog string can reach a card, so each one gets the card rules.
 function checkChars(value, name, err) {
   if (PRICE_RE.test(value)) err(`${name} must not show a price ($ and a digit)`);
-  if (DASH_RE.test(value)) err(`${name} must not contain an em or en dash`);
+  const words = value.match(PRICE_WORDS_RE);
+  if (words) err(`${name} must not name a price, a sale or a discount ("${words[0]}")`);
+  if (DASH_RE.test(value) || value.includes('--')) err(`${name} must not contain an em or en dash, or "--" for one`);
   if (EMOJI_RE.test(value)) err(`${name} must not contain an emoji`);
 }
 
@@ -88,6 +97,8 @@ export function validateRows(rows, labels = [], now = new Date()) {
       if (typeof v !== 'string') continue;
       const claim = v.replace(NAMES_RE, '').match(CLAIM_RE);
       if (claim) err(`${field} makes a claim we cannot back ("${claim[0]}"); say what the product is and does`);
+      const loud = v.match(LOUD_RE);
+      if (loud) err(`${field} uses "${loud[0]}"; say it plainly, with no "!" and no "elevate"`);
       const child = v.match(CHILD_RE) || (row.lane === 'toys' && field === 'blurb' && v.match(YOU_RE)); // titles are product names
       if (child) err(`${field} speaks to a child ("${child[0]}"); write for the adult buying the gift`);
     }
@@ -248,7 +259,8 @@ function cssRules(css) {
         else if (ch === '{') depth++; else if (ch === '}') depth--;
       }
       if (prelude.startsWith('@')) {
-        const printOnly = /^@media\b/i.test(prelude) && /\bprint\b/i.test(prelude) && !/\b(?:screen|all)\b/i.test(prelude);
+        // Print-only means every query in the list is for print: "not print" and "print, (max-width: 40rem)" reach screens.
+        const printOnly = /^@media\b/i.test(prelude) && prelude.slice(6).split(',').every((q) => /^\s*(?:only\s+)?print\b/i.test(q));
         if (/^@(?:media|supports|container|layer|document)\b/i.test(prelude)) walk(open + 1, j - 1, skip || printOnly);
       } else if (!skip) {
         const body = src.slice(open + 1, j - 1);
@@ -299,10 +311,12 @@ function hides([prop, value]) {
   if (prop === 'content-visibility' && /\bhidden\b/.test(v)) return true;
   if (prop === 'opacity') { const n = /%$/.test(v) ? Number.parseFloat(v) / 100 : Number.parseFloat(v); return n < 0.5; }
   if (prop === 'font-size' || prop === 'font') {
-    if (/(?:^|\s)(?:xx?-small)\b/.test(v)) return true;
-    const size = prop === 'font' ? /(?:^|\s)(-?[\d.]+(?:px|pt|rem|em|%)?)(?:\/\S+)?\s+\S/.exec(v)?.[1] : v;
-    const n = size ? px(size) : null;
-    return n !== null && n < 12;
+    const size = prop === 'font' ? v.replace(/\/\s*\S+/g, '') : v; // drop the line height
+    if (/(?:^|[\s(,])(?:xx?-small|smaller)\b/.test(size)) return true;
+    // Every length in it, so clamp(), min() and calc() count by their smallest term (leaning to yes), and a viewport
+    // or container unit can shrink to nothing. In the font shorthand a bare number is the weight.
+    return [...size.matchAll(/(?<![\w-])(-?[\d.]+)([a-z%]*)/g)].some(([, n, u]) => (u || prop === 'font-size') &&
+      (/^(?:[sld]?v(?:w|h|i|b|min|max)|cq\w+)$/.test(u) || (px(n + u) ?? 12) < 12));
   }
   if (prop === 'clip') return v !== 'auto';
   if (prop === 'clip-path') return v !== 'none';
@@ -316,9 +330,20 @@ function hides([prop, value]) {
   return false;
 }
 
-// Could this selector's subject be one of these elements? Ancestors in the selector are not checked, so the
-// answer leans to yes; pseudo-elements (::before) style generated boxes, not the element itself.
-function selects(selector, elements) {
+const COMPOUND_RE = /^(?:\*|[\w-]+)?(?:[.#][\w-]+|\[[\w-]+\]|:{1,2}[\w-]+)*$/;
+const PSEUDO_ELEMENT_RE = /::|:(?:before|after|first-line|first-letter|marker|placeholder)\b/i;
+// Does one compound selector (".strip", "footer.site") fit this element? Pseudo-classes are not checked.
+function fits(compound, e) {
+  const tag = /^[a-z][\w-]*|^\*/i.exec(compound)?.[0].toLowerCase();
+  const need = [...compound.matchAll(/\.([\w-]+)/g)].map((x) => x[1]);
+  const ids = [...compound.matchAll(/#([\w-]+)/g)].map((x) => x[1]);
+  const attrs = [...compound.matchAll(/\[\s*([\w-]+)/g)].map((x) => x[1].toLowerCase());
+  return (!tag || tag === '*' || tag === e.name) && need.every((c) => classes(e.attrs).includes(c)) &&
+    ids.every((id) => e.attrs.id === id) && attrs.every((a) => Object.hasOwn(e.attrs, a));
+}
+
+// A selector list split at its top-level commas.
+function selectorParts(selector) {
   const parts = [];
   let depth = 0;
   let cur = '';
@@ -328,16 +353,119 @@ function selects(selector, elements) {
     if (ch === ',' && !depth) { parts.push(cur); cur = ''; } else cur += ch;
   }
   parts.push(cur);
-  return parts.some((part) => {
-    const subject = part.trim().replace(/\([^()]*\)/g, '()').split(/\s*[\s>+~]\s*/).pop() || '';
-    if (/::|:(?:before|after|first-line|first-letter|marker|placeholder)\b/i.test(subject)) return false;
-    const tag = /^[a-z][\w-]*|^\*/i.exec(subject)?.[0].toLowerCase();
-    const need = [...subject.matchAll(/\.([\w-]+)/g)].map((x) => x[1]);
-    const ids = [...subject.matchAll(/#([\w-]+)/g)].map((x) => x[1]);
-    const attrs = [...subject.matchAll(/\[\s*([\w-]+)/g)].map((x) => x[1].toLowerCase());
-    return elements.some((e) => (!tag || tag === '*' || tag === e.name) && need.every((c) => classes(e.attrs).includes(c)) &&
-      ids.every((id) => e.attrs.id === id) && attrs.every((a) => Object.hasOwn(e.attrs, a)));
+  return parts;
+}
+// One selector as compounds and combinators, each [...] reduced to its attribute name (any namespace prefix dropped,
+// and the bracket dropped when no name can be read) and each (...) removed, nested ones too, so no space inside them
+// splits it: 'html[*|lang="en" i] :is(:not(.a), p) .strip' gives ['html[lang]', ' ', ':is', ' ', '.strip'].
+function selectorSteps(part) {
+  let s = part.trim().replace(/\[([^\]]*)\]/g, (m, inner) => {
+    const name = /([\w-]+)\s*$/.exec(inner.replace(/[~|^$*]?=[\s\S]*$/, '').replace(/^\s*(?:[\w-]*|\*)\|/, ''))?.[1];
+    return name ? `[${name}]` : '';
   });
+  for (let prev; prev !== s;) { prev = s; s = s.replace(/\([^()]*\)/g, ''); }
+  return s.split(/\s*([\s>+~])\s*/);
+}
+
+// Could this selector style chain[k], whose ancestors are chain[0..k-1]? A selector that names the strip or the
+// footer in any form (strip, footer, site) is judged by its subject alone, read both the old way and the new, so it is
+// always checked. Any other one must also fit the ancestors it names, so ".answers span" does not count against the
+// strip's <span>. Both lean to yes: pseudo-classes are not checked, and a + or ~ ends the ancestor check.
+// Pseudo-elements (::before) style generated boxes, not the element.
+function selectsAt(selector, chain, k) {
+  const plain = cssUnescape(selector).replace(/\\(.)/g, '$1');
+  const named = /strip|footer|\bsite\b/i.test(plain);
+  // The structure is read from the raw selector in one pass: a quoted value (escapes and all) is blanked, keeping its
+  // quotes and length, and an escape outside quotes is decoded, but to _ when it decodes to a bracket, paren, quote,
+  // comma, combinator or space, so a "\"](" or a \]\( cannot end a bracket or split a compound.
+  const blank = selector.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\\([0-9a-fA-F]{1,6})\s?|\\(.)/gs, (m, hex, ch) => {
+    if (m[0] !== '\\') return m[0] + '_'.repeat(m.length - 2) + m[0];
+    const c = hex ? String.fromCodePoint(Math.min(Number.parseInt(hex, 16), 0x10ffff)) : ch;
+    return /[\s[\]()"',>+~]/.test(c) ? '_' : c;
+  });
+  return selectorParts(blank).some((part) => {
+    const steps = selectorSteps(part);
+    if (named) {
+      const old = part.trim().replace(/\([^()]*\)/g, '()').split(/\s*[\s>+~]\s*/).pop() || '';
+      return [old, steps.at(-1)].some((subject) => !PSEUDO_ELEMENT_RE.test(subject) && fits(subject, chain[k]));
+    }
+    if (PSEUDO_ELEMENT_RE.test(steps.at(-1)) || !fits(steps.at(-1), chain[k])) return false;
+    // A compound the parser could not read is judged by its subject alone, leaning to yes.
+    if (steps.some((step, i) => i % 2 === 0 && !COMPOUND_RE.test(step))) return true;
+    for (let i = steps.length - 3, j = k - 1; i >= 0; i -= 2, j--) {
+      if (/[+~]/.test(steps[i + 1])) return true;
+      while (j >= 0 && !fits(steps[i], chain[j])) j--;
+      if (j < 0) return false;
+    }
+    return true;
+  });
+}
+
+// A CSS color as [r, g, b, alpha], with var() looked up in the custom properties given; null when not a plain color.
+function rgbaOf(value, vars, depth = 0) {
+  const v = value.trim().toLowerCase();
+  const ref = /^var\(\s*(--[\w-]+)\s*(?:,(.*))?\)$/.exec(v);
+  if (ref) { const next = vars[ref[1]] ?? ref[2]; return next !== undefined && depth < 9 ? rgbaOf(next, vars, depth + 1) : null; }
+  if (v === 'white' || v === 'black') return v === 'white' ? [255, 255, 255, 1] : [0, 0, 0, 1];
+  let h = /^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/.exec(v)?.[1];
+  if (h) {
+    if (h.length < 5) h = [...h].map((c) => c + c).join('');
+    const n = h.match(/../g).map((x) => Number.parseInt(x, 16));
+    return [n[0], n[1], n[2], (n[3] ?? 255) / 255];
+  }
+  const f = /^rgba?\(([^)]*)\)$/.exec(v)?.[1].split(/[\s,/]+/).filter(Boolean)
+    .map((x, i) => Number.parseFloat(x) * (x.endsWith('%') ? (i < 3 ? 2.55 : 0.01) : 1));
+  return f && f.length >= 3 && f.every(Number.isFinite) ? [f[0], f[1], f[2], f[3] ?? 1] : null;
+}
+// Text colored like its own background: each color the text could get, against each background behind it, from any
+// rule that can reach the chain or a style attribute on it. A color that is not a plain one (inherit, currentColor)
+// takes its parent's; a background that is see-through, translucent or not a plain color (transparent, none, an
+// image) shows what is under it, down to the white canvas. Returns the pairs that read under 4.5 to 1, and any
+// background image on the chain.
+function colorClashes(sheets, chain) {
+  const rules = sheets.flatMap(([, css]) => cssRules(css));
+  const vars = Object.fromEntries(rules.filter(([sel]) => /^(?::root|html)$/i.test(sel.trim()))
+    .flatMap(([, body]) => declarations(body).filter(([p]) => p.startsWith('--'))));
+  const decls = chain.map((e, k) => [e.attrs.style || '', ...rules.filter(([sel]) => selectsAt(sel, chain, k)).map(([, body]) => body)].flatMap(declarations));
+  // The nearest element at or above chain[k] that sets one of these properties, and the values it could get.
+  const nearest = (k, props) => {
+    for (; k >= 0; k--) {
+      const values = decls[k].filter(([p]) => props.includes(p)).map(([, v]) => v);
+      if (values.length) return [k, values];
+    }
+    return [-1, []];
+  };
+  // A background image (a gradient, a url or anything else) has colors the audit cannot read, so none may sit there.
+  const images = decls.flat().filter(([p, v]) => (p === 'background-image' && !/^(?:none|initial|unset|revert(?:-layer)?)$/i.test(v.trim())) ||
+    (p === 'background' && /(?:url|gradient|image|image-set|element|cross-fade|paint)\s*\(/i.test(v))).map(([p, v]) => `sits on a background image the audit cannot read: ${p}: ${v}`);
+  const inks = (k) => {
+    const [j, values] = nearest(k, ['color']);
+    if (j < 0) return [['the default black', [0, 0, 0, 1]]];
+    return values.flatMap((v) => { const c = rgbaOf(v, vars); return c ? [[v, c]] : inks(j - 1).map(([l, x]) => [`${v} from ${l}`, x]); });
+  };
+  const backs = (k) => {
+    const [j, values] = nearest(k, ['background', 'background-color']);
+    if (j < 0) return [['the white canvas', [255, 255, 255, 1]]];
+    return values.flatMap((v) => {
+      const c = rgbaOf(v, vars) ?? v.split(/\s+(?![^()]*\))/).map((t) => rgbaOf(t, vars)).findLast(Boolean);
+      return c?.[3] === 1 ? [[v, c]] : backs(j - 1).map(([l, under]) => [`${v} over ${l}`, c ? mix(c, under) : under]);
+    });
+  };
+  const n = chain.length - 1;
+  const grounds = backs(n);
+  return [...new Set(images), ...inks(n).flatMap(([fv, fg]) => grounds.map(([bv, bg]) => [fv, bv, contrast(fg, bg)]))
+    .filter(([, , r]) => r < 4.5).map(([fv, bv, r]) => `could be colored like its background: ${fv} on ${bv} reads at ${r.toFixed(2)} to 1, under 4.5`)];
+}
+// A color with its alpha laid over an opaque one.
+const mix = (c, under) => [...c.slice(0, 3).map((x, i) => x * c[3] + under[i] * (1 - c[3])), 1];
+// WCAG contrast of a text color, its alpha blended, over an opaque background.
+function contrast(fg, bg) {
+  const lum = (c) => c.slice(0, 3).reduce((sum, x, i) => {
+    const y = x / 255;
+    return sum + [0.2126, 0.7152, 0.0722][i] * (y <= 0.03928 ? y / 12.92 : ((y + 0.055) / 1.055) ** 2.4);
+  }, 0);
+  const [a, b] = [lum(mix(fg, bg)), lum(bg)].sort((x, y) => y - x);
+  return (a + 0.05) / (b + 0.05);
 }
 
 // Runs the browser's card code (assets/picks.js) on every pick in a tiny stand-in DOM, through both the finder and
@@ -352,6 +480,8 @@ function auditScriptCards(js, json, tags) {
       Object.assign(this, { tag: String(tag).toLowerCase(), attrs: {}, children: [], dataset: {}, textContent: '', value: '' });
       this.classList = { add: (...c) => { this.attrs.class = [this.attrs.class, ...c].filter(Boolean).join(' '); } };
     }
+    set innerHTML(v) { flag('a script-drawn card sets innerHTML', String(v).slice(0, 80)); }
+    set outerHTML(v) { flag('a script-drawn card sets outerHTML', String(v).slice(0, 80)); }
     setAttribute(k, v) { this.attrs[String(k).toLowerCase()] = String(v); }
     append(...k) { this.children.push(...k); }
     replaceChildren(...k) { this.children = k; }
@@ -425,6 +555,7 @@ export function auditFiles(files, config) {
   const loadsFrom = (u) => { const h = foreign(u); return h === 'data:' ? null : h; };
   const sheets = Object.entries(files).filter(([rel]) => rel.endsWith('.css')).map(([rel, c]) => [rel, String(c)]);
   const hidden = new Set(); // CSS findings, reported once per rule
+  const clashes = new Map(); // color findings by ancestor chain and page styles, which most pages share
   const jsChecks = (rel, s, bad) => {
     for (const [u] of s.matchAll(/(?:https?:)?\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+[^\s'"]*/gi)) {
       const h = foreign(u);
@@ -514,6 +645,7 @@ export function auditFiles(files, config) {
       if (at < 0) continue;
       const chain = ancestors(s, at);
       for (const e of chain) {
+        if (e.name === 'details' || e.name === 'noscript') bad(`the ${what} sits in a <${e.name}>, which can hide it`);
         const attr = ['hidden', 'inert', 'aria-hidden'].find((k) => Object.hasOwn(e.attrs, k) && e.attrs[k] !== 'false');
         if (attr) bad(`the ${what} sits in a <${e.name}> with ${attr}`);
         const d = declarations(e.attrs.style || '').find(hides);
@@ -521,10 +653,16 @@ export function auditFiles(files, config) {
       }
       for (const [file, css] of sheetsHere) {
         for (const [sel, , d] of cssRules(css)) {
-          if (!d || !selects(sel, chain)) continue;
+          if (!d || !chain.some((e, k) => selectsAt(sel, chain, k))) continue;
           const msg = `${file}: CSS ${sel} { ${d[0]}: ${d[1]} } could hide the ${what}`;
           if (!hidden.has(msg)) { hidden.add(msg); errors.push(msg); }
         }
+      }
+      const key = JSON.stringify([chain, inline.filter(([n]) => n === 'style')]);
+      if (!clashes.has(key)) clashes.set(key, colorClashes(sheetsHere, chain));
+      for (const clash of clashes.get(key)) {
+        const msg = `the ${what} ${clash}`;
+        if (!hidden.has(msg)) { hidden.add(msg); bad(msg); }
       }
     }
   }

@@ -116,6 +116,37 @@ test('rejects copy aimed at a child, and any second person in a toy blurb', () =
   assert.deepEqual(validateRows([good({ blurb: 'Your coworker will use it every morning.' })]), [], 'adult voice outside toys');
 });
 
+test('rejects the final verifier\'s copy gaps: #1, award-winning, price words, "--", "elevate", "!" and "Kids:"', () => {
+  for (const phrase of ['The #1 zester', 'Fans call it #1', 'An award-winning zester', 'Award winning', 'an award-winner']) {
+    rejects([good({ blurb: `Holds coffee. ${phrase}.` })], /blurb makes a claim we cannot back/);
+    rejects([good({ title: `${phrase} mug` })], /title makes a claim we cannot back/);
+  }
+  const PRICE = 'must not name a price, a sale or a discount';
+  for (const text of ['On sale this week', 'now on-sale', 'Now 30% off', '30 % off', 'twenty percent off', 'Under 10 bucks', 'Costs ten dollars',
+    'a twenty-five dollar limit', 'one hundred dollars', 'Costs 19.99 at checkout', '4.99']) {
+    rejects([good({ title: `Mug ${text}` })], new RegExp(`title ${PRICE}`));
+    rejects([good({ blurb: `Mug ${text}` })], new RegExp(`blurb ${PRICE}`));
+    rejects([good({ interests: ['coffee', text] })], new RegExp(`interests\\[1\\] ${PRICE}`));
+    rejects([good({ recipients: [text] })], new RegExp(`recipients\\[0\\] ${PRICE}`));
+  }
+  for (const field of ['title', 'blurb', 'interests', 'recipients']) {
+    const text = 'Warm -- and big';
+    rejects([good({ [field]: field === 'title' || field === 'blurb' ? text : [text] })], new RegExp(`${field}(?:\\[0\\])? must not contain an em or en dash, or "--"`));
+  }
+  for (const line of ['Elevate your kitchen.', 'An elevated mug.', 'It elevates any desk.', 'A sharp grater!', 'Wow!']) {
+    rejects([good({ blurb: line })], /blurb uses "(?:!|elevat\w+)"; say it plainly/i);
+    rejects([good({ title: `Mug ${line}` })], /title uses "(?:!|elevat\w+)"; say it plainly/i);
+  }
+  for (const line of ['Kids: build a fort.', 'Kids - build a fort.', 'Show this to a grown-up.', 'Show it to your parents.', 'Tell your dad.']) {
+    rejects([good({ blurb: line })], /blurb speaks to a child/);
+    rejects([good({ lane: 'gift-exchange', title: `Fort kit. ${line}` })], /title speaks to a child/);
+  }
+  assert.deepEqual(validateRows([good({
+    title: 'Lodge 10.25-Inch Cast Iron Skillet, #10 envelope size',
+    blurb: 'Holds 2.25 cups or 1.75 qt; for kids-size hands; a salesperson, Starbucks, ten pieces, 30% cotton.',
+  })]), [], 'sizes, product numbers and ordinary words pass');
+});
+
 test('one ASIN keeps one title across lanes', () => {
   rejects([good(), good({ lane: 'kitchen', title: 'A sturdy mug, 16 oz' })], /title differs from row 1, which links the same product/);
   assert.deepEqual(validateRows([good(), good({ lane: 'kitchen' })]), []);

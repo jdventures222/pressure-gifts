@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { build, auditFiles, loadCatalog } from '../build.mjs';
 import { glyphFor } from '../src/glyphs.mjs';
+import { chipFor } from '../src/render.mjs';
 import { ROOT, CONFIG_PATH, tmpDir, walk } from './helpers.mjs';
 
 const CATALOG = path.join(ROOT, 'catalog');
@@ -110,6 +111,97 @@ test('the audit catches the release verifier\'s thirteen planted breaks', () => 
   caught(plant('assets/picks.js', (s) => s.replace("'?tag=' + tag", "'?tag=xxinvalidtestxx-20'")), /links somewhere other than amazon\.com\/dp with a configured tag/);
   caught(plant('assets/picks.js', (s) => s.replace("el('span', { class: 'disc' }, glyph(it.y))", "el('img', { src: '/x.png' })")), /a script-drawn card has a <img>/);
   caught(page((s) => s.replace('</main>', '<script type="application/ld+json">{"url":"https://www.amazon.com/dp/B000000000?tag=xxinvalidtestxx-20"}</script></main>')), /links Amazon with tag xxinvalidtestxx-20/);
+});
+
+test('the audit catches the final verifier\'s hiding tricks: @media wrappers, small type, ink on ink, <details>, <noscript>, innerHTML', () => {
+  const PAGE = 'gift-exchange/under-25/index.html';
+  const plant = (rel, fn) => {
+    const next = fn(dist[rel]);
+    assert.notEqual(next, dist[rel], `the break in ${rel} did not land`);
+    return auditFiles({ ...dist, [rel]: next }, config);
+  };
+  const caught = (errors, re) => assert.ok(errors.some((e) => re.test(e)), `expected ${re}, got:\n${errors.join('\n') || '(none)'}`);
+  const css = (rule) => plant('assets/site.css', (s) => `${s}\n${rule}\n`);
+  // @media wrappers that are not print-only.
+  caught(css('@media not print{.strip{display:none}}'), /CSS \.strip \{ display: none \} could hide the disclosure strip/);
+  caught(css('@media print, (max-width:40rem){footer.site p{display:none}}'), /CSS footer\.site p \{ display: none \} could hide the footer sentence/);
+  // Type that shrinks: viewport units, a clamp() floor under 12 px, and the font shorthand with its weight first.
+  caught(css('.strip{font-size:1vw}'), /CSS \.strip \{ font-size: 1vw \} could hide the disclosure strip/);
+  caught(css('footer.site{font-size:clamp(.25rem,1vw,.8125rem)}'), /CSS footer\.site \{ font-size: clamp\(\.25rem,1vw,\.8125rem\) \} could hide the footer sentence/);
+  caught(css('.strip .wrap{font:400 .5rem/1 serif}'), /CSS \.strip \.wrap \{ font: 400 \.5rem\/1 serif \} could hide the disclosure strip/);
+  // Text colored like its own background, by the text color, by var(), by the background or by a style attribute.
+  caught(css('.strip{color:#15181E}'), /the disclosure strip could be colored like its background: #15181E on var\(--ink\) reads at 1\.00 to 1/);
+  caught(css('footer.site p{color:var(--ink)}'), /the footer sentence could be colored like its background: var\(--ink\) on var\(--ink\)/);
+  caught(css('.strip{background:#fff}'), /the disclosure strip could be colored like its background: rgba\(255, 255, 255, \.82\) on #fff/);
+  caught(plant(PAGE, (s) => s.replace('<footer class="site">', '<footer class="site" style="color:#1a1d24">')), /the footer sentence could be colored like its background: #1a1d24 on var\(--ink\)/);
+  // Wrappers that hide: <noscript> around the strip, <details> around the footer sentence.
+  caught(plant(PAGE, (s) => s.replace(/<div class="strip">[\s\S]*?<\/div><\/div>/, '<noscript>$&</noscript>')), /the disclosure strip sits in a <noscript>, which can hide it/);
+  caught(plant(PAGE, (s) => s.replace(/<p>(As an Amazon Associate[^<]*)<\/p>/, '<details><summary>Notes</summary><p>$1</p></details>')), /the footer sentence sits in a <details>, which can hide it/);
+  // innerHTML in the script card builder.
+  caught(plant('assets/picks.js', (s) => s.replace("el('h3', {}, it.t)", () => "Object.assign(el('h3', {}), { innerHTML: it.t + ' $' + it.b })")), /assets\/picks\.js: a script-drawn card sets innerHTML/);
+});
+
+test('the audit checks every selector that names the strip or the footer, and a see-through background behind them', () => {
+  const plant = (rel, fn) => {
+    const next = fn(dist[rel]);
+    assert.notEqual(next, dist[rel], `the break in ${rel} did not land`);
+    return auditFiles({ ...dist, [rel]: next }, config);
+  };
+  const caught = (errors, re) => assert.ok(errors.some((e) => re.test(e)), `expected ${re}, got:\n${errors.join('\n') || '(none)'}`);
+  const css = (rule) => plant('assets/site.css', (s) => `${s}\n${rule}\n`);
+  const literal = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // The post-launch verifier's eight misses: brackets with spaces, and nested :is(:not(...)) before the subject.
+  for (const [sel, what] of [['[ lang ] .strip', 'disclosure strip'], ['html[ lang ] .strip', 'disclosure strip'], ['[lang = "en"] .strip', 'disclosure strip'],
+    ['html[lang="en" i] .strip', 'disclosure strip'], [':is(:not(.a), p) .strip', 'disclosure strip'], [':where(:not(#x), em) footer.site p', 'footer sentence'],
+    [':is(:not(.a), b) footer.site', 'footer sentence'], ['html:is(:not(.a), b) .strip', 'disclosure strip']]) {
+    caught(css(`${sel}{display:none}`), new RegExp(`CSS ${literal(sel)} \\{ display: none \\} could hide the ${what}`));
+  }
+  // A generic selector with the same brackets and nesting still reaches the strip's <span> through its ancestors.
+  caught(css('html[lang="en" i] :is(:not(.a), div) span{display:none}'), /could hide the disclosure strip/);
+  // A see-through background shows the cream page under the white text.
+  caught(css('.strip{background:transparent}'), /the disclosure strip could be colored like its background: rgba\(255, 255, 255, \.82\) on transparent over var\(--paper\) reads at/);
+  caught(css('footer.site{background:none}'), /the footer sentence could be colored like its background: rgba\(255, 255, 255, \.74\) on none over var\(--paper\) reads at/);
+  caught(css('.strip{color:inherit}'), /the disclosure strip could be colored like its background: inherit from var\(--ink\) on var\(--ink\)/);
+  // Round 3: a quoted "](" or space in an attribute value, and background images, which the audit cannot read.
+  caught(css(':not([x="]("]) span{display:none}'), /CSS :not\(\[x="\]\("\]\) span \{ display: none \} could hide the disclosure strip/);
+  caught(css('.strip :not([x="]("]){display:none}'), /CSS \.strip :not\(\[x="\]\("\]\) \{ display: none \} could hide the disclosure strip/);
+  caught(css(":not([x='] (']) span{display:none}"), /could hide the disclosure strip/);
+  // Round 4: an escaped quote inside a quoted value, or an escaped bracket or paren outside one, is not structure.
+  for (const rule of ['.strip :not([x="\\"]("]){display:none}', ':not([x="\\"]("]) span{display:none}', '.strip :not([x=\\]\\(]){display:none}',
+    ':not([x=\\]\\(]) > .wrap > span{display:none}', ':not([x=\\5d\\28]) span{display:none}']) {
+    caught(css(rule), /could hide the disclosure strip/);
+  }
+  for (const sel of [':not([x="]("]) > .wrap > span', '.strip span:not([d="::](("])', ".strip :not([x='](')])", ":not([x='](')]) span", '.strip :not([x="it\'s]("])']) {
+    caught(css(`${sel}{display:none}`), /could hide the disclosure strip/);
+  }
+  caught(css('.strip{background-image:linear-gradient(#fff,#fff)}'), /the disclosure strip sits on a background image the audit cannot read: background-image: linear-gradient\(#fff,#fff\)/);
+  caught(css('.strip .wrap{background:var(--ink) linear-gradient(#fff,#fff)}'), /the disclosure strip sits on a background image the audit cannot read: background: var\(--ink\) linear-gradient/);
+  caught(css('footer.site p{background-image:url("data:image/svg+xml,%3Csvg%3E%3C/svg%3E")}'), /the footer sentence sits on a background image the audit cannot read: background-image: url\(/);
+  // A generic rule whose ancestors are not the strip's stays out, as the real .answers span rule does.
+  const quiet = css('.answers span{display:none}');
+  assert.ok(!quiet.some((e) => /answers/.test(e)), quiet.join('\n'));
+  // Round 5: namespace prefixes and spaces inside a bracket.
+  for (const sel of ['[*|lang="en" i] span', '[*|lang = en] span', '[|lang="en" i] span', 'html[*|lang="en" s] .wrap > span',
+    '[*|lang^="e" i] span', '[*|lang="EN" i] .wrap span']) {
+    caught(css(`${sel}{display:none}`), /could hide the disclosure strip/);
+  }
+  caught(css('[*|lang="en" i] p{display:none}'), /could hide the footer sentence/);
+  caught(css('[*|lang = en] p{display:none}'), /could hide the footer sentence/);
+  caught(css('.strip .wrap{background-image:url()}'), /the disclosure strip sits on a background image/);
+  caught(css('footer.site{background:url() #15181E}'), /the footer sentence sits on a background image/);
+  for (const rule of ['.strip a{background-image:linear-gradient(#fff,#fff)}', '.card{background-image:linear-gradient(#fff,#fff)}', '.strip{background-image:none}']) {
+    const calm = css(rule);
+    assert.ok(!calm.some((e) => e.includes(rule.slice(0, rule.indexOf('{')).trim()) || /background image/.test(e)), calm.join('\n'));
+  }
+});
+
+test('the about page\'s line on who each pick suits holds for every real card', () => {
+  // A toy shows its ages; every other card names a person, a group (family) or a household (a new home). A new kind
+  // of recipient fails here, so the about line gets reread.
+  assert.ok(rows.every((r) => (r.lane === 'toys') === Array.isArray(r.ages)));
+  assert.deepEqual([...new Set(rows.filter((r) => !r.ages).map(chipFor))].sort(),
+    ['For a baker', 'For a coffee lover', 'For a coworker', 'For a friend', 'For a home cook', 'For a new home', 'For anyone', 'For family']);
+  assert.match(dist['about/index.html'], /the ages for a toy, and for the rest a person, a group or a household, such as a coworker, family or a new home\./);
 });
 
 test('card glyphs match their products', () => {
