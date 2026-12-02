@@ -243,6 +243,8 @@ export function renderSite(site, rows) {
     return `<div class="filters" role="group" aria-label="Filter picks"><span class="f-label">${l === 'toys' ? 'Ages' : 'For'}:</span>` +
       `${pill(['All', '', items.length], true)}${shown.map((o) => pill(o, false)).join('')}<p class="vh" role="status"></p></div>`;
   };
+  const shareRow = (path) => '<div class="share"><p>Running the exchange? Send everyone this page so the whole group shops the same limit.</p>' +
+    `<button type="button" class="btn btn-outline copy-link" data-url="${esc(site.baseUrl + path)}" hidden>Copy the link</button><span class="copy-status" role="status"></span></div>`;
   const searchBlock = `<form class="search" role="search" action="/search/" method="get"><label class="vh" for="q">Gift name</label>${icon('search')}` +
     `<input id="q" name="q" type="search" minlength="3" required autocomplete="off" placeholder="Try a mug, a puzzle or a knife" data-src="${asset.json}"></form>` +
     '<p id="search-status" class="helper" role="status">Type at least 3 letters.</p><ul class="picks" id="results"></ul>';
@@ -358,7 +360,8 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 
     page(`/${l}/`, {
       title: info.h1, desc: info.desc, nav: l,
-      body: head({ c: crumbs([['/', 'Home']], info.name, site.baseUrl, `/${l}/`), h1: info.h1, lede: info.intro, st: stats(items, l) }) +
+      body: head({ c: crumbs([['/', 'Home']], info.name, site.baseUrl, `/${l}/`), h1: info.h1, lede: info.intro, st: stats(items, l),
+        extra: l === 'gift-exchange' ? '<p class="share-note">Running the exchange? Pick the limit below, then send the group that page.</p>' : '' }) +
         zone('', `<section class="bud" aria-labelledby="h-budgets"><h2 id="h-budgets" class="sec-title">Pick a budget</h2>${tiles(l, bands)}` +
           `${l === 'toys' ? `<p class="row-label">By age</p>${ageRow(toyAges, (a) => `/toys/age-${a}/`)}` : ''}` +
           `<p class="links"><a href="/${l}/best/">${bestTitle}${icon('arrow')}</a></p></section>`) +
@@ -394,7 +397,8 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
         body: head({
           c: crumbs([['/', 'Home'], [`/${l}/`, info.name]], band(b), site.baseUrl, bandHref(b)), pill: `<span class="bpill tone-${toneOf(l, b)}">${band(b)}</span>`,
           h1: esc(info.tiles[b] || `${info.noun} under $${b}`), lede: `${info.noun} under $${b}. Amazon sets the price, so check it on the listing before you buy.`,
-          st: stats(its, l), extra: guides.length ? `<p class="row-label">By age</p>${ageRow(guides, (a) => `/toys/under-${b}/age-${a}/`)}` : '',
+          st: stats(its, l), extra: (guides.length ? `<p class="row-label">By age</p>${ageRow(guides, (a) => `/toys/under-${b}/age-${a}/`)}` : '') +
+            (l === 'gift-exchange' ? shareRow(bandHref(b)) : ''),
         }) +
           zone('alt', `<section aria-labelledby="h-picks"><h2 id="h-picks" class="vh">Picks</h2>${filters(its, l)}${list(its, 'fit4')}</section>`) +
           zone('', `<section class="bud" aria-labelledby="h-other"><h2 id="h-other" class="sec-title">Other budgets</h2>${tiles(l, bands, b)}</section>`),

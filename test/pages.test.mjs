@@ -88,7 +88,7 @@ async function runPicks(search, ids, data = DATA) {
   vm.runInNewContext(read('assets/picks.js'), {
     document: { getElementById: (id) => els[id] || null, createElement: (t) => new Node(t), createElementNS: (_, t) => new Node(t) },
     fetch: async () => ({ ok: true, json: async () => data }),
-    location: { search, pathname: '/finder/' },
+    location: { search, pathname: '/finder/', origin: baseUrl },
     history: { replaceState: (a, b, u) => urls.push(u) },
     URLSearchParams, setTimeout, clearTimeout,
   });
@@ -163,4 +163,85 @@ test('cards that picks.js draws keep the card rules: a tagged /dp link, rel, tar
     }
   }
   assert.ok(n >= DATA.lanes.length + 1, `${n} cards`);
+});
+
+test('finder results offer a copy-link row whose link carries the three answers only, never ?ch=', async () => {
+  for (const l of DATA.lanes) {
+    const it = DATA.items.find((x) => x.l === l.id);
+    const q = `for=${l.id}&budget=${it.b}&like=${it.g ? `age-${it.g[0]}` : 'any'}`;
+    const { els } = await runPicks(`?ch=x&${q}`, ['finder']);
+    const rows = all(els.finder, (x) => x.attrs.class === 'share');
+    assert.equal(rows.length, 1, l.id);
+    const [button] = all(rows[0], (x) => x.tag === 'button');
+    assert.equal(button.attrs.class, 'btn btn-outline copy-link');
+    assert.equal(button.attrs['data-url'], `${baseUrl}/finder/?${q}`);
+    assert.equal(text(button), 'Copy the link');
+    assert.equal(all(rows[0], (x) => x.attrs.role === 'status' && x.attrs.class === 'copy-status').length, 1);
+    assert.match(text(rows[0]), l.id === 'gift-exchange' ? /^Running the exchange\? / : /^Shopping with someone\? /);
+  }
+});
+
+test('gift-exchange pages carry the organizer line; each budget page has one hidden copy button for its own URL', () => {
+  assert.match(read('gift-exchange/index.html'), /<p class="share-note">Running the exchange\? Pick the limit below, then send the group that page\.<\/p>/);
+  const bands = pages.filter((p) => /^gift-exchange\/under-\d+\/index\.html$/.test(p));
+  assert.ok(bands.length >= 1);
+  for (const p of bands) {
+    const buttons = [...read(p).matchAll(/<button type="button" class="btn btn-outline copy-link" data-url="([^"]+)" hidden>Copy the link<\/button><span class="copy-status" role="status"><\/span>/g)];
+    assert.equal(buttons.length, 1, p);
+    assert.equal(buttons[0][1], `${baseUrl}/${p.replace(/index\.html$/, '')}`);
+  }
+  for (const p of pages.filter((x) => !x.startsWith('gift-exchange/'))) assert.doesNotMatch(read(p), /copy-link|share-note/, p);
+});
+
+// A fake DOM just big enough for the copy-link part of src/ui.js: one share row with its button and status.
+async function runUi(navigator) {
+  class Element {
+    constructor(className) {
+      Object.assign(this, { className, children: [], attrs: {}, dataset: {}, textContent: '', hidden: false, parentElement: null, focused: false, selected: false });
+    }
+    closest(sel) { return sel === '.copy-link' && this.className.split(' ').includes('copy-link') ? this : null; }
+    querySelector(sel) { return this.children.find((c) => c.className === sel.slice(1)) || null; }
+    append(...kids) { for (const c of kids) { c.parentElement = this; this.children.push(c); } }
+    setAttribute(k, v) { this.attrs[k] = v; }
+    focus() { this.focused = true; }
+    select() { this.selected = true; }
+  }
+  const row = new Element('share');
+  const button = new Element('btn btn-outline copy-link');
+  const status = new Element('copy-status');
+  Object.assign(button, { hidden: true, dataset: { url: `${baseUrl}/gift-exchange/under-25/` } });
+  row.append(button, status);
+  const on = {};
+  vm.runInNewContext(read('assets/ui.js'), {
+    Element, navigator,
+    document: {
+      querySelector: () => null, querySelectorAll: (s) => (s === '.copy-link[hidden]' ? [button] : []),
+      addEventListener: (t, f) => { on[t] = f; }, createElement: () => new Element(''),
+    },
+  });
+  const click = async (target = button) => { on.click({ target }); for (let i = 0; i < 3; i++) await new Promise((r) => setImmediate(r)); };
+  return { row, button, status, click };
+}
+
+test('copy-link: shows page buttons, copies data-url, and falls back to one selected box when copying is blocked', async () => {
+  const copied = [];
+  const ok = await runUi({ clipboard: { writeText: async (s) => { copied.push(s); } } });
+  assert.equal(ok.button.hidden, false);
+  await ok.click({});
+  await ok.click();
+  assert.deepEqual(copied, [`${baseUrl}/gift-exchange/under-25/`]);
+  assert.equal(ok.status.textContent, 'Link copied. Paste it in your group chat or email.');
+  assert.equal(ok.row.children.length, 2);
+
+  for (const navigator of [{ clipboard: { writeText: async () => { throw new Error('NotAllowedError'); } } }, {}]) {
+    const no = await runUi(navigator);
+    await no.click();
+    await no.click();
+    assert.equal(no.status.textContent, 'Copying was blocked. Select the link below and copy it.');
+    const boxes = no.row.children.filter((c) => c.className === 'copy-url');
+    assert.equal(boxes.length, 1);
+    assert.equal(boxes[0].value, `${baseUrl}/gift-exchange/under-25/`);
+    assert.equal(boxes[0].readOnly, true);
+    assert.ok(boxes[0].focused && boxes[0].selected);
+  }
 });

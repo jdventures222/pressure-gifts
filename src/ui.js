@@ -1,4 +1,4 @@
-// Home lane tabs, the Today's picks countdown and the filter pills on budget pages. No network, no storage.
+// Home lane tabs, the Today's picks countdown, the filter pills on budget pages and the copy-link buttons. No network, no storage.
 (() => {
   // Phone nav: bring the current page's pill into view in the sideways row.
   const nav = document.querySelector('.bar nav');
@@ -51,6 +51,31 @@
     tick();
     setInterval(tick, 1000);
   }
+
+  // Copy-link buttons (budget pages and finder results): copy data-url and say so in the status beside the button.
+  // Where the clipboard is blocked, the link shows in a box to copy by hand. Page buttons start hidden for no-script.
+  for (const b of document.querySelectorAll('.copy-link[hidden]')) b.hidden = false;
+  document.addEventListener('click', (e) => {
+    const b = e.target instanceof Element && e.target.closest('.copy-link');
+    if (!b) return;
+    const row = b.parentElement;
+    const status = row.querySelector('.copy-status');
+    const byHand = () => {
+      status.textContent = 'Copying was blocked. Select the link below and copy it.';
+      let box = row.querySelector('.copy-url');
+      if (!box) {
+        box = document.createElement('input');
+        Object.assign(box, { type: 'text', readOnly: true, className: 'copy-url', value: b.dataset.url });
+        box.setAttribute('aria-label', 'Link for your group');
+        row.append(box);
+      }
+      box.focus();
+      box.select();
+    };
+    status.textContent = '';
+    if (!navigator.clipboard) return byHand();
+    navigator.clipboard.writeText(b.dataset.url).then(() => { status.textContent = 'Link copied. Paste it in your group chat or email.'; }, byHand);
+  });
 
   // Filter pills: "r:<recipient>" matches data-for, "a:<lo>-<hi>" overlaps data-ages. Without script every pick shows.
   const match = (c, f) => {
