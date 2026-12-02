@@ -1,0 +1,14 @@
+[
+  {"asin":"B0TEST0021","title":"Stacking rings for babies","blurb":"Bright rings that teach size and order.","lane":"toys","budget":10,"ages":[0,2],"interests":["building","baby"],"recipients":["baby"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0022","title":"Crayon set with a carry case","blurb":"Washable crayons in a case that closes tight.","lane":"toys","budget":10,"ages":[3,8],"interests":["art"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0023","title":"Bubble wand pack","blurb":"Big wands and a tray, good for the backyard.","lane":"toys","budget":10,"ages":[3,7],"interests":["outdoors"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0024","title":"Wooden pattern blocks","blurb":"Shapes and cards for building pictures and patterns.","lane":"toys","budget":25,"ages":[3,8],"interests":["building","learning"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0025","title":"Toy doctor kit","blurb":"A carry case with tools for pretend checkups.","lane":"toys","budget":25,"ages":[3,6],"interests":["pretend play"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0026","title":"Magnetic drawing board","blurb":"Draw, erase with a slide and draw again. No mess.","lane":"toys","budget":25,"ages":[3,6],"interests":["art"],"recipients":["kid","toddler"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0027","title":"Crystal growing science kit","blurb":"Grow crystals over a week with simple steps.","lane":"toys","budget":25,"ages":[8,12],"interests":["science"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0028","title":"Soft activity cube","blurb":"Each side has something to touch, turn or squeak.","lane":"toys","budget":25,"ages":[0,2],"interests":["baby","sensory"],"recipients":["baby"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0029","title":"Marble run starter set","blurb":"Snap-together tracks for building runs again and again.","lane":"toys","budget":50,"ages":[5,10],"interests":["building","science"],"recipients":["kid"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0030","title":"Balance bike","blurb":"No pedals, so little riders learn balance first.","lane":"toys","budget":100,"ages":[2,5],"interests":["sports","outdoors"],"recipients":["kid","toddler"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0031","title":"Beginner coding robot","blurb":"Kids plan its moves with cards or an app.","lane":"toys","budget":100,"ages":[8,99],"interests":["coding","tech"],"recipients":["kid","teen"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0032","title":"Family card game night set","blurb":"A few simple games that kids and adults can play together.","lane":"toys","budget":25,"ages":[6,99],"interests":["games"],"recipients":["family","kid"],"checked_at":"2026-12-01"}
+]

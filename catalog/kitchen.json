@@ -1,0 +1,680 @@
+[
+  {
+    "asin": "B00151WA06",
+    "title": "Microplane Premium Classic Zester and Grater",
+    "blurb": "The fine rasp cooks reach for daily: citrus zest, snowy Parmesan, garlic and ginger in seconds.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "knives-and-tools",
+      "baking"
+    ],
+    "recipients": [
+      "home-cook",
+      "baker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07XXSYLL8",
+    "title": "TempPro (ThermoPro) TP19H Instant-Read Meat Thermometer",
+    "blurb": "Fast reads, a fold-out probe and a screen that flips for either hand. Ends the guessing on doneness.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "grilling",
+      "gadgets"
+    ],
+    "recipients": [
+      "home-cook",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B001RBTSMM",
+    "title": "Hario V60 Plastic Pour-Over Dripper, Size 02",
+    "blurb": "A cone pour-over dripper with spiral ribs, in tough plastic that holds heat and survives drops and travel.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B002XOB0P0",
+    "title": "Chef'n FreshForce Citrus Juicer",
+    "blurb": "Geared handles squeeze more juice from lemons and limes with less hand strain, and seeds stay behind.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "gadgets"
+    ],
+    "recipients": [
+      "home-cook",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0034612OK",
+    "title": "Mercer Culinary Renaissance 3.5-Inch Forged Paring Knife",
+    "blurb": "A forged German-steel paring knife that test kitchens rate far above its modest price.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0000CDVD2",
+    "title": "OXO Good Grips Medium Cookie Scoop",
+    "blurb": "Portions even 1.5-tablespoon dough balls so every cookie on the sheet bakes at the same pace.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "baking"
+    ],
+    "recipients": [
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07PZF3QS3",
+    "title": "KitchenAid All Purpose Kitchen Shears with Sheath",
+    "blurb": "Sturdy, dishwasher-safe shears for herbs, twine, chicken and pizza, with a guard for the drawer.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "new-home",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B09D8T11YS",
+    "title": "Zulay Kitchen Handheld Milk Frother Wand",
+    "blurb": "Whips milk into latte foam in seconds and stirs matcha or cocoa smooth. A cheerful coffee-bar add-on.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B001BCFTWU",
+    "title": "Kuhn Rikon Original Swiss Peeler, 3-Pack",
+    "blurb": "Three featherlight Y-peelers with razor-sharp carbon steel blades, for potatoes, carrots and citrus peel.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "home-cook",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00004OCNJ",
+    "title": "OXO Good Grips Stainless Steel Scraper and Chopper",
+    "blurb": "Cuts dough, carries chopped onions to the pan and clears the counter. Ruler marks help with portions.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "baking",
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "baker",
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00004OCK1",
+    "title": "OXO Good Grips 12-Inch Locking Tongs",
+    "blurb": "Grippy, springy tongs for the grill or skillet that lock shut to tuck neatly into a drawer.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "grilling",
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0036OQWTU",
+    "title": "Copco Non-Skid 12-Inch Lazy Susan Turntable",
+    "blurb": "Spins oils, spices and jars out from the back of the cabinet. A tidy, low-cost win for a new kitchen.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "storage-and-organization"
+    ],
+    "recipients": [
+      "new-home",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B000I68NCS",
+    "title": "Finum Stainless Mesh Tea Brewing Basket, Medium",
+    "blurb": "Gives loose-leaf tea room to unfurl in a mug or pot, and the lid flips over as a drip tray.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B01DZQT9CU",
+    "title": "Stasher Reusable Silicone Sandwich Bag",
+    "blurb": "A platinum silicone bag that goes freezer to microwave to dishwasher, replacing piles of zip bags.",
+    "lane": "kitchen",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "storage-and-organization"
+    ],
+    "recipients": [
+      "new-home",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00006JSUA",
+    "title": "Lodge 10.25-Inch Pre-Seasoned Cast Iron Skillet",
+    "blurb": "Sears steak, bakes cornbread and lasts for generations. Arrives seasoned and gets better with use.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "cookware"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0047BIWSK",
+    "title": "AeroPress Original Coffee Press",
+    "blurb": "Brews a smooth, low-bitterness cup in a couple of minutes and packs small for travel or the office.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00004OCKR",
+    "title": "OXO Good Grips Large Salad Spinner",
+    "blurb": "A one-hand pump and brake dry greens fast, and the basket doubles as a colander. A true workhorse.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "gadgets"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0049C2S32",
+    "title": "Nordic Ware Naturals Aluminum Half Sheet Pans, 2-Pack",
+    "blurb": "Heavy, warp-resistant pans that bake cookies evenly and roast vegetables crisp. Made in the USA.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "baking"
+    ],
+    "recipients": [
+      "baker",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0007GAWRS",
+    "title": "Escali Primo Digital Kitchen Scale",
+    "blurb": "Weighs flour and coffee beans to the gram with one tare button. Baking by weight is far more reliable.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "baking",
+      "gadgets"
+    ],
+    "recipients": [
+      "baker",
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B08B7MYPKS",
+    "title": "Rubbermaid Brilliance Glass Food Storage, 8-Piece Set",
+    "blurb": "Glass bases go oven to fridge, and the latching lids seal tight and vent for splatter-free reheats.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "storage-and-organization"
+    ],
+    "recipients": [
+      "new-home",
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "1476753830",
+    "title": "Salt, Fat, Acid, Heat by Samin Nosrat",
+    "blurb": "Teaches the four ideas behind good cooking so recipes become optional. Warm illustrations throughout.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "cookbooks"
+    ],
+    "recipients": [
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "0393081087",
+    "title": "The Food Lab by J. Kenji Lopez-Alt",
+    "blurb": "A huge, science-backed guide to American classics that explains why each technique works.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "cookbooks"
+    ],
+    "recipients": [
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "1984826964",
+    "title": "Dessert Person by Claire Saffitz",
+    "blurb": "Claire Saffitz's tested baking recipes, each rated by difficulty, with fixes for common baking problems.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "cookbooks",
+      "baking"
+    ],
+    "recipients": [
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07B5BHKDZ",
+    "title": "Weber Rapidfire Chimney Starter",
+    "blurb": "Lights a full load of charcoal with newspaper and no lighter fluid, so food tastes of smoke, not fumes.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "grilling"
+    ],
+    "recipients": [
+      "home-cook",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00FFLY64U",
+    "title": "Takeya Deluxe Cold Brew Coffee Maker, 1 Quart",
+    "blurb": "Steep overnight for smooth, low-bitterness cold brew. The airtight pitcher fits in a fridge door.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B09G34RQ3F",
+    "title": "MITSUMOTO SAKARI 1000/3000 Grit Whetstone with Bamboo Base",
+    "blurb": "A two-sided water stone that brings dull knives back to sharp, no oil needed. A fun skill to learn.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00M2J7PCI",
+    "title": "Pyrex 3-Piece Glass Measuring Cup Set",
+    "blurb": "Glass measuring cups in 1, 2 and 4 cup sizes, safe in the microwave, oven and dishwasher.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "baking"
+    ],
+    "recipients": [
+      "baker",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0986FSHWF",
+    "title": "Joseph Joseph Nest 9 Plus Food Prep Set",
+    "blurb": "Mixing bowls, colander, sieve and measuring cups that nest into one compact stack for small kitchens.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "storage-and-organization",
+      "baking"
+    ],
+    "recipients": [
+      "new-home",
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0922MFRM7",
+    "title": "Victorinox Fibrox Pro 8-Inch Chef's Knife",
+    "blurb": "A light, very sharp 8-inch chef's knife with a grippy handle, made in Switzerland.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "knives-and-tools"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00008XEWG",
+    "title": "Bodum Chambord French Press, 34 Ounce",
+    "blurb": "The classic glass and steel press brews a full-bodied pot for two or three, no paper filters needed.",
+    "lane": "kitchen",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B003922L12",
+    "title": "Cuisinart Power Advantage Plus 9-Speed Hand Mixer",
+    "blurb": "Slow-start speeds stop flour clouds, and it comes with a whisk, dough hooks and a snap-on case.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "baking"
+    ],
+    "recipients": [
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B000CNY6UK",
+    "title": "Bialetti Moka Express 6-Cup Stovetop Espresso Maker",
+    "blurb": "The Italian moka pot that makes strong, espresso-style coffee on the stove in about five minutes.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B07TD9QT97",
+    "title": "OXO Good Grips POP Container Set, 5-Piece",
+    "blurb": "Push-button airtight canisters that stack neatly and keep flour, sugar, coffee and snacks fresh.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "storage-and-organization"
+    ],
+    "recipients": [
+      "new-home",
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0009JKG9M",
+    "title": "Lodge Cast Iron Combo Cooker, 3.2 Quart",
+    "blurb": "A deep pot with a skillet lid. Bread bakers prize it for crackly sourdough crusts; cooks fry in it.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "cookware",
+      "baking"
+    ],
+    "recipients": [
+      "baker",
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0D8JT9HNH",
+    "title": "FinaMill Battery Spice Mill with Swappable Pods",
+    "blurb": "A one-button grinder with click-in pods for pepper, salt and spices, run one-handed mid-recipe.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "gadgets"
+    ],
+    "recipients": [
+      "home-cook",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B01LZUAFSL",
+    "title": "KitchenAid 3.5 Cup Food Chopper",
+    "blurb": "Minces onions, blitzes pesto and chops nuts in seconds, and is small enough to live on the counter.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "gadgets"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07XDV3377",
+    "title": "Duxtop 1800W Portable Induction Cooktop",
+    "blurb": "Adds a fast, precise burner anywhere there is an outlet. Handy for small kitchens and holiday overflow.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "gadgets"
+    ],
+    "recipients": [
+      "new-home",
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00GY0REZO",
+    "title": "Zojirushi Stainless Steel Travel Mug, 16 Ounce",
+    "blurb": "A 16-ounce insulated steel mug that keeps coffee or tea hot for hours behind a locking flip lid.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B00008GKDQ",
+    "title": "Lodge Reversible Cast Iron Grill/Griddle, 20 x 10.5 Inch",
+    "blurb": "Spans two burners or a grill: ridges for burgers and steak, a flat side for pancakes and eggs.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "grilling",
+      "cookware"
+    ],
+    "recipients": [
+      "home-cook"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00004RFQ4",
+    "title": "Nordic Ware Platinum Anniversary Bundt Pan",
+    "blurb": "The original cast-aluminum Bundt shape, with crisp ridges that release cleanly. Made in the USA.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "baking"
+    ],
+    "recipients": [
+      "baker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0833SDN8M",
+    "title": "TIMEMORE Chestnut C2 Manual Coffee Grinder",
+    "blurb": "Steel conical burrs give an even grind for pour-over or French press, in a sturdy aluminum body.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "coffee-and-tea"
+    ],
+    "recipients": [
+      "coffee-lover"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00004S9HE",
+    "title": "Lodge 5 Quart Pre-Seasoned Cast Iron Dutch Oven",
+    "blurb": "Braises, chili and no-knead bread from one heavy pot that moves from stovetop to oven for decades.",
+    "lane": "kitchen",
+    "budget": 100,
+    "ages": null,
+    "interests": [
+      "cookware"
+    ],
+    "recipients": [
+      "home-cook",
+      "new-home"
+    ],
+    "checked_at": "2026-12-01"
+  }
+]

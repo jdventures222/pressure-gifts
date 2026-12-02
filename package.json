@@ -1,0 +1,11 @@
+{
+  "name": "affiliate",
+  "private": true,
+  "description": "Static gift-finder site built from catalog JSON. No dependencies.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "node build.mjs",
+    "release": "node build.mjs --release",
+    "test": "node --test"
+  }
+}

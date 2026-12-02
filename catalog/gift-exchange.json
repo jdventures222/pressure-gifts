@@ -1,0 +1,702 @@
+[
+  {
+    "asin": "B0C74T2TS7",
+    "title": "Burt's Bees Lip Balm and Hand Salve Mini Gift Set",
+    "blurb": "A tiny beeswax lip balm and hand salve duo that fits the smallest limit and every winter desk drawer.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "self-care"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B000VJRP0S",
+    "title": "Harney & Sons Hot Cinnamon Spice Tea Tin, 20 Sachets",
+    "blurb": "A pretty tin of spiced black tea that smells like the holidays. A safe, cozy pick for any tea drinker.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "food-and-drink",
+      "cozy"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00NQQTZCO",
+    "title": "Monopoly Deal Card Game",
+    "blurb": "All the property trading of Monopoly in a pocket-size card game that plays in about 15 minutes.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "friend",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0BX35GBV6",
+    "title": "HEETA Silicone Scalp Massager Shampoo Brush",
+    "blurb": "A soft silicone brush that works shampoo in and massages the scalp in the shower. Small and easy to wrap.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "self-care"
+    ],
+    "recipients": [
+      "friend",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0F8F745GY",
+    "title": "Tree Hut Shea Sugar Body Scrub, Palm Grove",
+    "blurb": "A generous tub of shea sugar scrub for soft skin. An easy self-care pick when you barely know them.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "self-care"
+    ],
+    "recipients": [
+      "friend",
+      "family",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0D8W89W6K",
+    "title": "Mavogel Cotton Sleep Eye Mask with Travel Pouch",
+    "blurb": "A soft, light-blocking cotton mask for naps, flights and early nights, packed in its own little pouch.",
+    "lane": "gift-exchange",
+    "budget": 10,
+    "ages": null,
+    "interests": [
+      "self-care",
+      "cozy"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B077Z1R28P",
+    "title": "Taco Cat Goat Cheese Pizza Card Game",
+    "blurb": "A fast slap-the-pile game that has the whole group laughing a minute after the box opens.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "coworker",
+      "friend",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B004YAVF8I",
+    "title": "Logitech M185 Compact Wireless Mouse",
+    "blurb": "A small, dependable wireless mouse with a battery that lasts for months. Handy for any laptop user.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "desk-and-office",
+      "tech-accessories"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0HHQRWNKN",
+    "title": "HotHands Hand Warmers, 10-Pair Value Pack",
+    "blurb": "Ten pairs of air-activated warmers for cold commutes, games and walks. A swap gift nobody regrets.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "outdoors",
+      "cozy"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07P6MZPK3",
+    "title": "UNO Card Game, Colorblind-Friendly Deck in a Tin",
+    "blurb": "The color-matching card game for 2 to 10 players, with symbols on each card for colorblind players, in a tin.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B07MXH97LR",
+    "title": "Ghirardelli Dark Chocolate Peppermint Bark Squares",
+    "blurb": "Individually wrapped dark chocolate peppermint squares, made for sharing or stashing in a desk.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B014INJCT4",
+    "title": "Lamicall Desk Phone Stand Cradle",
+    "blurb": "A sturdy metal stand that holds a phone up for video calls, recipes and checking messages at a glance.",
+    "lane": "gift-exchange",
+    "budget": 15,
+    "ages": null,
+    "interests": [
+      "tech-accessories",
+      "desk-and-office"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0CBT2N7N1",
+    "title": "UNO Show 'em No Mercy Card Game in Tin",
+    "blurb": "UNO with Draw 10 cards and ruthless new rules, for a group that enjoys a little friendly chaos.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "friend",
+      "family",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00ABA0ZOA",
+    "title": "Jenga Classic Hardwood Stacking Game",
+    "blurb": "Players pull hardwood blocks from a wobbly tower until it falls. Works at a family table, break room or party.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07WNRN9WQ",
+    "title": "Glocusent Rechargeable Neck Reading Light",
+    "blurb": "A hands-free light that rests around the neck, so night readers and knitters can skip the lamp.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "cozy"
+    ],
+    "recipients": [
+      "friend",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07THHQMHM",
+    "title": "Anker 313 Wireless Charger Pad",
+    "blurb": "A slim pad that charges phones and earbuds when you set them down. A tidy upgrade for any desk.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "tech-accessories",
+      "desk-and-office"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0CDGYVYZ3",
+    "title": "Bedsure GentleSoft Fleece Throw Blanket, 50 x 60 in",
+    "blurb": "A soft, fuzzy throw sized for the couch. The cozy gift that suits nearly anyone on the list.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "cozy"
+    ],
+    "recipients": [
+      "anyone",
+      "family",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B00UXI3PLU",
+    "title": "Lindt Lindor Milk Chocolate Truffles, 15.2 oz Bag",
+    "blurb": "A big bag of individually wrapped milk chocolate truffles with smooth centers, easy to share around an office.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "coworker",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00CD0KZ78",
+    "title": "Back to the Roots Oyster Mushroom Grow Kit",
+    "blurb": "Grow real oyster mushrooms on the counter in about 10 days. A fun, surprising gift for curious cooks.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "friend",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "1932188126",
+    "title": "Bananagrams Word Game",
+    "blurb": "A fast word game in a banana-shaped pouch. No board, no waiting for turns, and it travels anywhere.",
+    "lane": "gift-exchange",
+    "budget": 20,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "friend",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B006QF3TW4",
+    "title": "LifeStraw Personal Water Filter",
+    "blurb": "A light straw filter for hikes, camping and emergency kits. Useful, compact and a pleasant surprise.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "outdoors"
+    ],
+    "recipients": [
+      "friend",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0D9C251D4",
+    "title": "Exploding Kittens Card Game in Collectible Tin",
+    "blurb": "A quick, silly game of luck and sabotage that anyone can learn, packed in a tin that is easy to wrap.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "friend",
+      "coworker",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B07TS96J7Q",
+    "title": "Throw Throw Burrito Dodgeball Card Game",
+    "blurb": "Match cards, then grab a squishy burrito and throw. Office-safe chaos that gets the whole group moving.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "coworker",
+      "friend",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B09HN594TL",
+    "title": "JLab Go Air Pop True Wireless Earbuds",
+    "blurb": "Light wireless earbuds in a pocket-size case. A handy spare pair for commutes, walks or the gym.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "tech-accessories"
+    ],
+    "recipients": [
+      "anyone",
+      "friend"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0812BN1L1",
+    "title": "What Do You Meme? Family Edition Party Game",
+    "blurb": "Match funny captions to photo cards. A family-friendly meme game that works for coworkers too.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "family",
+      "friend",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B07F2NNF64",
+    "title": "Smokehouse by Thoughtfully Global Hot Sauce Set of 4",
+    "blurb": "Four hot sauces inspired by flavors from around the world, boxed and ready to give to a heat lover.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "coworker",
+      "friend"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B08VN8VTQQ",
+    "title": "Genuine Fred Desk Dumpster Pencil Holder",
+    "blurb": "A tiny dumpster for pens with flame note cards on top. A desk joke that also keeps things tidy.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "funny",
+      "desk-and-office"
+    ],
+    "recipients": [
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0CTKW6P3Z",
+    "title": "Mr. Coffee Mug Warmer for Desk",
+    "blurb": "A desk warming plate that keeps a mug of coffee or tea warm while they work, for someone who sips slowly.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "desk-and-office",
+      "food-and-drink"
+    ],
+    "recipients": [
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0F24ZZN95",
+    "title": "LANEIGE Midnight Minis Lip Care Gift Set",
+    "blurb": "Mini Laneige lip masks and glowy balms in festive flavors. A little luxury that feels like a treat.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "self-care"
+    ],
+    "recipients": [
+      "friend",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B000JDGC78",
+    "title": "Yankee Candle Balsam & Cedar Large Jar Candle",
+    "blurb": "A big jar candle with a fresh balsam and cedar scent and a long burn time, for a mantel, shelf or desk.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "cozy"
+    ],
+    "recipients": [
+      "family",
+      "anyone",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B07CTXHNSL",
+    "title": "Exploding Kittens Party Pack for Up to 10 Players",
+    "blurb": "The big-group version of Exploding Kittens, with enough cards for a whole team to play at once.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "coworker",
+      "friend"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0913NCP54",
+    "title": "Ravensburger The Craft Cupboard 1000-Piece Puzzle",
+    "blurb": "A colorful 1000-piece puzzle with snug-fitting pieces. A slow, cozy project for winter weekends.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "cozy",
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "friend"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B014Q1XX9S",
+    "title": "Codenames Word Party Game, 2nd Edition",
+    "blurb": "Two teams race to find their secret agents from one-word clues. Great for groups of 4 to 8.",
+    "lane": "gift-exchange",
+    "budget": 25,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "friend",
+      "coworker",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B00006JSUA",
+    "title": "Lodge 10.25-Inch Pre-Seasoned Cast Iron Skillet",
+    "blurb": "A made-in-USA cast iron pan that lasts for decades. A practical gift for anyone who cooks.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "family",
+      "friend",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B01MTB55WH",
+    "title": "Anker Soundcore 2 Portable Bluetooth Speaker",
+    "blurb": "A water-resistant speaker with all-day battery. Good sound for the desk, the shower or the backyard.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "tech-accessories",
+      "outdoors"
+    ],
+    "recipients": [
+      "anyone",
+      "friend"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0BZYCJK89",
+    "title": "Owala FreeSip Insulated Water Bottle, 24 oz",
+    "blurb": "Sip through the straw or swig from the spout with one lid. Keeps drinks cold for hours on end.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "outdoors",
+      "desk-and-office"
+    ],
+    "recipients": [
+      "coworker",
+      "friend",
+      "anyone"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B0047BIWSK",
+    "title": "AeroPress Original Coffee Press",
+    "blurb": "A compact hand-powered brewer that presses a rich, smooth cup of coffee and packs small for travel.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "food-and-drink"
+    ],
+    "recipients": [
+      "coworker",
+      "friend"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B077MZ2MPW",
+    "title": "Azul Tile-Placement Board Game",
+    "blurb": "Players draft colorful tiles to decorate a palace wall, scoring patterns as they go. For 2 to 4 players.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "games"
+    ],
+    "recipients": [
+      "family",
+      "friend"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0DJ19VGDD",
+    "title": "LEGO Botanicals Mini Orchid Building Set",
+    "blurb": "A small LEGO orchid to build and keep on a desk or shelf. Flowers that never need watering.",
+    "lane": "gift-exchange",
+    "budget": 30,
+    "ages": null,
+    "interests": [
+      "desk-and-office",
+      "cozy"
+    ],
+    "recipients": [
+      "coworker",
+      "friend",
+      "family"
+    ],
+    "checked_at": "2026-12-01"
+  },
+  {
+    "asin": "B001SN8GF4",
+    "title": "Telestrations Original 8-Player Drawing Game",
+    "blurb": "Telephone with sketches: draw, guess and watch the message go wildly off track. Big laughs for groups.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "games",
+      "funny"
+    ],
+    "recipients": [
+      "family",
+      "friend",
+      "coworker"
+    ],
+    "checked_at": "2026-12-01",
+    "top": true
+  },
+  {
+    "asin": "B0DP3HLY4J",
+    "title": "Rocketbook Core Reusable Smart Notebook, Executive",
+    "blurb": "Write, scan pages to the cloud with the app, then wipe them clean. A neat gadget for note takers.",
+    "lane": "gift-exchange",
+    "budget": 50,
+    "ages": null,
+    "interests": [
+      "desk-and-office",
+      "tech-accessories"
+    ],
+    "recipients": [
+      "coworker"
+    ],
+    "checked_at": "2026-12-01"
+  }
+]

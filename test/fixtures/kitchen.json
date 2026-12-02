@@ -1,0 +1,10 @@
+[
+  {"asin":"B0TEST0041","title":"Bench scraper and dough cutter","blurb":"Lifts dough, cuts it clean and clears the counter after.","lane":"kitchen","budget":25,"ages":null,"interests":["baking"],"recipients":["baker"],"checked_at":"2026-12-01","top":true},
+  {"asin":"B0TEST0042","title":"Spice set in glass jars","blurb":"A starter set of common spices with labels.","lane":"kitchen","budget":25,"ages":null,"interests":["cooking"],"recipients":["home cook"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0043","title":"Cast iron skillet, 10 inch","blurb":"Comes seasoned and gets better with every use.","lane":"kitchen","budget":50,"ages":null,"interests":["cooking"],"recipients":["home cook","dad"],"checked_at":"2026-12-01","top":true},
+  {"asin":"B0TEST0044","title":"Digital kitchen scale","blurb":"Weighs in grams and ounces for baking that comes out the same.","lane":"kitchen","budget":25,"ages":null,"interests":["baking"],"recipients":["baker"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0045","title":"Burr coffee grinder","blurb":"Even grounds for drip, pour-over or press.","lane":"kitchen","budget":100,"ages":null,"interests":["coffee"],"recipients":["coffee lover"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0046","title":"Chef's knife with a sheath","blurb":"A sharp all-purpose knife with a cover for the drawer.","lane":"kitchen","budget":50,"ages":null,"interests":["cooking"],"recipients":["home cook"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0047","title":"Pizza stone and peel set","blurb":"For crisp crusts in a regular home oven.","lane":"kitchen","budget":100,"ages":null,"interests":["cooking","baking"],"recipients":["home cook"],"checked_at":"2026-12-01"},
+  {"asin":"B0TEST0012","title":"Pour-over coffee kit","blurb":"A dripper, filters and a small kettle for a better morning cup.","lane":"kitchen","budget":50,"ages":null,"interests":["coffee"],"recipients":["coffee lover"],"checked_at":"2026-12-01"}
+]

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+  Share image template: the 1200 x 630 og:image files in static/og/. Not part of the site.
+  Render one per lane with headless Chrome from the repo root, for example:
+    chrome --headless=new --hide-scrollbars --allow-file-access-from-files --window-size=1200,630 \
+      --screenshot=static/og/toys.png "file://$PWD/tools/share-image.html?lane=toys"
+  Lanes: home, gift-exchange, toys, kitchen. Headlines and tile lines repeat the site's own copy (LANES in src/render.mjs); keep them in step.
+-->
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-weight: 700 800; src: url(../static/fonts/bricolage-grotesque-latin.woff2) format("woff2"); }
+@font-face { font-family: "Manrope"; font-weight: 400 800; src: url(../static/fonts/manrope-latin.woff2) format("woff2"); }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { position: relative; color: #15181E; font-family: "Manrope", sans-serif; -webkit-font-smoothing: antialiased;
+  background: #FFFBF5 radial-gradient(900px 560px at 0% -12%, rgba(245, 195, 59, .3), rgba(245, 195, 59, 0) 70%); }
+.copy { position: absolute; left: 76px; top: 70px; bottom: 66px; width: 590px; display: flex; flex-direction: column; align-items: flex-start; }
+.brand { display: flex; align-items: center; gap: 16px; font: 800 38px/1 "Bricolage Grotesque"; letter-spacing: -.025em; }
+.brand b { color: #256A70; }
+.mark { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; background: #256A70; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22); }
+.mark svg { width: 40px; height: 40px; color: #fff; stroke-width: 2; }
+.pill { display: inline-flex; align-items: center; gap: 10px; margin-top: auto; padding: 7px 18px 7px 7px; border: 1.5px solid #E7E1D6; border-radius: 999px; background: #fff;
+  font: 800 15px/1.2 "Manrope"; letter-spacing: .08em; text-transform: uppercase; }
+.pill svg { width: 32px; height: 32px; padding: 6px; border-radius: 50%; background: #F5C33B; stroke-width: 1.9; }
+h1 { margin-top: 22px; font: 800 70px/1.02 "Bricolage Grotesque"; letter-spacing: -.025em; text-wrap: balance; }
+.hl { color: #C42238; padding-bottom: .08em; -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 14' preserveAspectRatio='none'%3E%3Cpath d='M4 9.5C34 4.5 58 3.2 86 5.8s50 4.6 80 1.6 46-3.4 70-.6' fill='none' stroke='%23F5C33B' stroke-width='6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") left 100% / 100% .3em no-repeat; }
+.url { margin-top: 30px; color: #5B6270; font: 700 24px/1 "Manrope"; }
+.art { position: absolute; top: 56px; right: 64px; bottom: 56px; width: 420px; }
+.tiles { display: grid; gap: 16px; height: 100%; grid-template-columns: 1fr 1fr; }
+.n3 .tile:first-child { grid-column: 1 / -1; }
+.t-price.wide { font-size: 56px; }
+.t-line { margin-top: auto; padding: 0 44px 30px 0; font: 600 17px/1.35 "Manrope"; text-wrap: pretty; }
+.tile { --rib: rgba(255, 255, 255, .17); --bow: rgba(255, 255, 255, .88); position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; padding: 18px 20px;
+  border-radius: 26px; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, .12), 0 24px 40px -26px rgba(21, 24, 30, .55); }
+.tile::before, .tile::after { content: ""; position: absolute; z-index: -1; background: var(--rib); }
+.tile::before { top: 0; bottom: 0; right: 30px; width: 17px; }
+.tile::after { left: 0; right: 0; bottom: 17px; height: 17px; }
+.tile svg { position: absolute; right: 13px; bottom: 5px; width: 44px; height: 44px; color: var(--bow); stroke-width: 1.9; }
+.t-eb { font: 800 14px/1.2 "Manrope"; letter-spacing: .12em; text-transform: uppercase; }
+.t-price { margin-top: 4px; font: 800 66px/1 "Bricolage Grotesque"; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.cranberry { background: #C42238; color: #fff; } .tile-teal { background: #2A747A; color: #fff; } .plum { background: #673C9C; color: #fff; }
+.gold { background: #F5C33B; color: #15181E; --rib: rgba(255, 255, 255, .4); --bow: rgba(21, 24, 30, .55); }
+.evergreen { background: #1B6642; color: #fff; } .tangerine { background: #F08A3C; color: #15181E; --rib: rgba(255, 255, 255, .4); --bow: rgba(21, 24, 30, .55); }
+.gift { position: absolute; border-radius: 34px; box-shadow: inset 0 -8px 0 rgba(0, 0, 0, .14), 0 40px 60px -34px rgba(21, 24, 30, .6); }
+.gift::before, .gift::after { content: ""; position: absolute; background: rgba(255, 255, 255, .24); }
+.gift::before { top: 0; bottom: 0; left: 43%; width: 14%; }
+.gift::after { left: 0; right: 0; top: 43%; height: 14%; }
+.gift svg { position: absolute; left: 29%; top: 22%; width: 42%; height: 42%; color: #fff; stroke-width: 1.6; }
+.gift.gold::before, .gift.gold::after { background: rgba(255, 255, 255, .45); }
+.gift.gold svg { color: #15181E; }
+.g1 { right: 6px; top: 96px; width: 290px; height: 290px; transform: rotate(-7deg); }
+.g2 { right: 250px; top: 300px; width: 180px; height: 180px; transform: rotate(10deg); }
+.g3 { right: 244px; top: 40px; width: 148px; height: 148px; transform: rotate(-14deg); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5C10.4 6.3 5.2 4.9 4.2 7.3s3.3 4.1 7.8 3.2zM12 10.5c1.6-4.2 6.8-5.6 7.8-3.2s-3.3 4.1-7.8 3.2zM12 10.5l-3.6 8M12 10.5l3.6 8"/><circle cx="12" cy="10.5" r="1.5"/></symbol></svg>
+<div class="copy">
+  <p class="brand"><span class="mark"><svg><use href="#bow"/></svg></span><span>Pressure <b>Gifts</b></span></p>
+  <p class="pill"><svg><use href="#bow"/></svg><span id="eb"></span></p>
+  <h1 id="h1"></h1>
+  <p class="url">gifts.pressure.bar</p>
+</div>
+<div class="art" id="art"></div>
+<script>
+const TONES = ['cranberry', 'tile-teal', 'plum', 'gold', 'evergreen', 'tangerine'];
+const LANES = {
+  'gift-exchange': ['Gift exchange', 'Gift exchange ideas by spending limit', [10, 15, 20, 25, 30, 50]],
+  toys: ['Toys', 'Toys by budget and age', [10, 25, 50, 100],
+    ['Party favors and stocking stuffers', 'Birthday party gifts', 'The big gift from you', 'The main event']],
+  kitchen: ['Kitchen', 'Kitchen gifts by budget', [25, 50, 100],
+    ['Tools a cook uses every day', 'Upgrades they would not buy themselves', 'The serious kit']],
+};
+const bow = '<svg><use href="#bow"/></svg>';
+const lane = LANES[new URLSearchParams(location.search).get('lane')];
+const $ = (id) => document.getElementById(id);
+if (lane) {
+  $('eb').textContent = lane[0];
+  $('h1').textContent = lane[1];
+  $('art').innerHTML = `<div class="tiles n${lane[2].length}">${lane[2].map((b, i) =>
+    `<div class="tile ${TONES[i]}"><span class="t-eb">Under</span><span class="t-price${b >= 100 ? ' wide' : ''}">$${b}</span>${lane[3] ? `<span class="t-line">${lane[3][i]}</span>` : ''}${bow}</div>`).join('')}</div>`;
+} else {
+  $('eb').textContent = 'Gift exchanges · Toys · Kitchen';
+  $('h1').innerHTML = 'Find a good gift for <span class="hl">the budget you have</span>.';
+  $('art').innerHTML = ['cranberry g1', 'gold g2', 'tile-teal g3'].map((c) => `<span class="gift ${c}">${bow}</span>`).join('');
+}
+</script>
+</body>
+</html>

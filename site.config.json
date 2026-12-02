@@ -1,0 +1,9 @@
+{
+  "name": "Pressure Gifts",
+  "baseUrl": "https://gifts.pressure.bar",
+  "tags": {
+    "default": "pressuregifts-20",
+    "x": "pressuregiftsx-20",
+    "reddit": "pressuregiftsrd-20"
+  }
+}
