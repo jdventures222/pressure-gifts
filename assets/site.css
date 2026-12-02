@@ -465,6 +465,7 @@ footer.site p { max-width: 46rem; margin-top: .5rem; }
 
 /* Below the wide nav: mark and pill on one row, the nav as a sideways row of pills */
 @media (max-width: 63.99rem) {
+  html { scroll-padding-top: 144px; }
   .bar { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; min-height: 0; padding-top: 6px; }
   .bar .brand, .bar .cta-pill { margin-block: 0 6px; }
   .bar .cta-pill { grid-area: 1 / 2; }
