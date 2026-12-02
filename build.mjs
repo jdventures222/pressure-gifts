@@ -1,13 +1,18 @@
 #!/usr/bin/env node
 // Builds the static gift-finder site: reads site.config.json and every catalog/*.json, validates them
 // against Amazon's rules (no stored prices or images, plain /dp/ links), and writes HTML, CSS and JS to dist/.
-// Usage: node build.mjs [--catalog <dir>] [--config <file>] [--out <dir>] [--release]
+// Usage: node build.mjs [--catalog <dir>] [--config <file>] [--out <dir>] [--release] [--images <file>] [--photos <file>]
+// --photos takes the Wikimedia Commons photo manifest (default static/photos/commons.json); those photos are hosted
+// here and credited on /photo-credits/. A fresh --images photo wins over a Commons photo for the same ASIN.
+// --images takes a file from tools/creators-images.mjs, fetched within the last 20 hours, and puts Amazon's
+// product photos on the cards it covers. Without it no Amazon image appears anywhere.
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { renderSite } from './src/render.mjs';
+import { checkEntry } from './src/images.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 
@@ -47,6 +52,9 @@ const NAMES_RE = /\bMonopoly Deal\b/g;
 const CHILD_RE = /\b(?:hey|calling all|attention)\s+(?:kids|boys|girls|kiddos?)\b|\b(?:kids|boys|girls|kiddos?)(?:\s*[,!:]|\s+-\s)|\b(?:ask|show|tell)\s+(?:(?:this|it)\s+to\s+)?(?:your|a)\s+(?:mom|mum|dad|parents?|grown[- ]?ups?|grandparents?)\b|\byou(?:'|\u2019)?ll\s+love\b/i;
 const YOU_RE = /\b(?:you|your|yours|you'?(?:ll|re|ve|d)|you\u2019(?:ll|re|ve|d))\b/i;
 const DAY_MS = 24 * 60 * 60 * 1000;
+// Amazon allows keeping an image link for 24 hours; a build takes a file up to 20 hours old, leaving 4 to publish.
+const IMAGES_MAX_MS = 20 * 60 * 60 * 1000;
+const ISO_TIME_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 
 // Every catalog string can reach a card, so each one gets the card rules.
 function checkChars(value, name, err) {
@@ -197,6 +205,135 @@ export function loadCatalog(dir) {
   return { rows, labels, errors };
 }
 
+// Reads a --images file (tools/creators-images.mjs). Returns { images: ASIN -> { medium, large }, errors }; any
+// error refuses the whole file. now is the build time.
+export function loadImages(file, tag, now = new Date()) {
+  const fail = (msgs) => ({ images: null, errors: msgs.map((m) => `${path.basename(file)}: ${m}`) });
+  let data;
+  try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fail([`not readable JSON (${e.message})`]); }
+  if (!data || typeof data !== 'object' || Array.isArray(data)) return fail(['must be an object']);
+  const errors = [];
+  const at = typeof data.fetched_at === 'string' && ISO_TIME_RE.test(data.fetched_at) ? Date.parse(data.fetched_at) : NaN;
+  if (Number.isNaN(at)) errors.push(`fetched_at ${JSON.stringify(data.fetched_at)} is not a UTC time like 2026-12-02T20:00:00.000Z`);
+  else if (at > now.getTime()) errors.push(`fetched_at ${data.fetched_at} is in the future (the build time is ${now.toISOString()})`);
+  else if (now.getTime() - at > IMAGES_MAX_MS) {
+    errors.push(`fetched_at ${data.fetched_at} is ${((now.getTime() - at) / 3600000).toFixed(1)} hours old, over the 20-hour limit; fetch the images again`);
+  }
+  if (data.partnerTag !== tag) errors.push(`partnerTag ${JSON.stringify(data.partnerTag)} is not the config's default tag ${JSON.stringify(tag)}`);
+  const images = {};
+  if (!data.items || typeof data.items !== 'object' || Array.isArray(data.items)) errors.push('items must be an object of ASIN to { medium, large }');
+  else {
+    for (const [asin, entry] of Object.entries(data.items)) {
+      const e = ASIN_RE.test(asin) ? checkEntry(entry) : 'is not an ASIN';
+      if (e) errors.push(`items.${asin} ${e}`);
+      else images[asin] = Object.fromEntries(['medium', 'large'].map((k) => [k, { url: entry[k].url, width: entry[k].width, height: entry[k].height }]));
+    }
+  }
+  return errors.length ? fail(errors) : { images, errors: [] };
+}
+
+// Wikimedia Commons photos of the exact product, hosted on our site (static/photos/, outside catalog/), under one of
+// these licenses. The deed is null only for public domain.
+const COMMONS_LICENSES = {
+  CC0: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  'Public domain': null,
+  'CC BY 2.0': 'https://creativecommons.org/licenses/by/2.0/',
+  'CC BY 3.0': 'https://creativecommons.org/licenses/by/3.0/',
+  'CC BY 4.0': 'https://creativecommons.org/licenses/by/4.0/',
+  'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
+  'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
+  'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+};
+const COMMONS_KEYS = ['asin', 'file', 'width', 'height', 'title', 'author', 'license', 'license_url', 'source_url', 'changes', 'checked_at'];
+const COMMONS_PAGE = 'https://commons.wikimedia.org/wiki/';
+const SOURCE_RE = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:[A-Za-z0-9._(),~%-]+$/;
+const DEED_RE = /^https:\/\/creativecommons\.org\/(?:licenses\/by(?:-sa)?\/[234]\.0|publicdomain\/zero\/1\.0)\/$/;
+const NOT_PLAIN_RE = /[<>"'`\\]|:\/\/|\bwww\.|\bhttps?:/i; // markup, quote-breaking characters, URLs
+const PHOTO_MAX = 1200;
+export const CREDITS_PAGE = 'photo-credits/index.html';
+// A Commons file title as the manifest spells it: dashes as a hyphen, a straight apostrophe as a curly one.
+export const creditText = (s) => s.replace(/[\u2012-\u2015\u2212]/g, '-').replace(/'/g, '\u2019');
+
+// A JPEG's pixel size, or why it cannot ship: not a JPEG, bytes after its end, or metadata: any APP1 to APP15
+// segment (EXIF, XMP, ICC, IPTC), a comment, or an APP0 that is more than a bare JFIF header (a thumbnail).
+export function jpegInfo(buf) {
+  if (buf.length < 4 || buf[0] !== 0xff || buf[1] !== 0xd8) return { error: 'is not a JPEG' };
+  let size = null;
+  let i = 2;
+  while (i + 1 < buf.length) {
+    if (buf[i] !== 0xff) return { error: `is not a well-formed JPEG (byte ${i})` };
+    const m = buf[i + 1];
+    if (m === 0xff) { i++; continue; }
+    if (m === 0xd9) return i + 2 !== buf.length ? { error: 'has bytes after its end' } : size || { error: 'has no frame header' };
+    if (m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
+    if (i + 4 > buf.length) break;
+    const len = buf.readUInt16BE(i + 2);
+    const seg = buf.subarray(i + 4, i + 2 + len);
+    if ((m >= 0xe1 && m <= 0xef) || m === 0xfe) return { error: `holds metadata (a 0x${m.toString(16).toUpperCase()} segment)` };
+    if (m === 0xe0 && !(len === 16 && seg.subarray(0, 5).toString('latin1') === 'JFIF\0' && seg[12] === 0 && seg[13] === 0)) {
+      return { error: 'holds metadata (an APP0 segment that is not a bare JFIF header)' };
+    }
+    if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc && len >= 7) size = { height: buf.readUInt16BE(i + 5), width: buf.readUInt16BE(i + 7) };
+    i += 2 + len;
+    // A scan's coded data runs to the next marker that is not a stuffed zero or a restart.
+    if (m === 0xda) while (i + 1 < buf.length && !(buf[i] === 0xff && buf[i + 1] !== 0 && !(buf[i + 1] >= 0xd0 && buf[i + 1] <= 0xd7))) i++;
+  }
+  return { error: 'is not a well-formed JPEG (no end marker)' };
+}
+
+// Reads the Commons photo manifest; the photo files sit beside it. rows: the catalog. Returns { commons: ASIN ->
+// { src, width, height, title, author, license, license_url, source_url, changes, bytes }, errors }; any error
+// refuses the whole file.
+export function loadCommons(file, rows, now = new Date()) {
+  const fail = (msgs) => ({ commons: null, errors: msgs.map((m) => `${path.basename(file)}: ${m}`) });
+  let data;
+  try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { return fail([`not readable JSON (${e.message})`]); }
+  if (!Array.isArray(data)) return fail(['must be an array of photo entries']);
+  const asins = new Set(rows.map((r) => r.asin));
+  const errors = [];
+  const commons = {};
+  data.forEach((e, i) => {
+    const err = (m) => errors.push(`[${i}] ${m}`);
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return err('must be an object');
+    for (const k of Object.keys(e)) if (!COMMONS_KEYS.includes(k)) err(`key "${k}" is not allowed`);
+    for (const k of COMMONS_KEYS) if (!Object.hasOwn(e, k)) err(`lacks ${k}`);
+    if (typeof e.asin !== 'string' || !ASIN_RE.test(e.asin) || !asins.has(e.asin)) return err(`asin ${JSON.stringify(e.asin)} is not in the catalog`);
+    if (Object.hasOwn(commons, e.asin)) return err(`asin ${e.asin} already has a photo`);
+    // The credit text only reaches the credits page, never a card, so it gets the text rules but not the price rules.
+    for (const [k, max] of [['title', 200], ['author', 120], ['changes', 80]]) {
+      const v = e[k];
+      if (typeof v !== 'string' || !v.trim()) { err(`${k} must be a non-empty string`); continue; }
+      if ([...v].length > max) err(`${k} is ${[...v].length} chars, the limit is ${max}`);
+      if (DASH_RE.test(v) || v.includes('--')) err(`${k} must not contain an em or en dash, or "--" for one`);
+      if (EMOJI_RE.test(v)) err(`${k} must not contain an emoji`);
+      if (INVISIBLE_RE.test(v)) err(`${k} must not contain an invisible character`);
+      if (NOT_PLAIN_RE.test(v)) err(`${k} must be plain text, with no markup, quote or URL (${JSON.stringify(v.match(NOT_PLAIN_RE)[0])})`);
+    }
+    if (typeof e.title === 'string' && !/^File:[^/]+\.(?:jpe?g|png|tiff?|webp)$/i.test(e.title)) err(`title ${JSON.stringify(e.title)} is not a Commons file title`);
+    if (!Object.hasOwn(COMMONS_LICENSES, e.license)) err(`license ${JSON.stringify(e.license)} is not one of ${Object.keys(COMMONS_LICENSES).join(', ')}`);
+    else if (e.license_url !== COMMONS_LICENSES[e.license] || (e.license_url !== null && !DEED_RE.test(e.license_url))) {
+      err(`license_url ${JSON.stringify(e.license_url)} is not the deed for ${e.license}`);
+    }
+    let page = null;
+    try { if (typeof e.source_url === 'string' && SOURCE_RE.test(e.source_url)) page = decodeURIComponent(e.source_url.slice(COMMONS_PAGE.length)).replace(/_/g, ' '); } catch {}
+    if (page === null) err(`source_url ${JSON.stringify(e.source_url)} is not a https://commons.wikimedia.org/wiki/File: page`);
+    else if (creditText(page) !== e.title) err(`source_url is the page of ${JSON.stringify(page)}, not of the title`);
+    if (typeof e.checked_at !== 'string' || !DATE_RE.test(e.checked_at) || Number.isNaN(Date.parse(e.checked_at)) || Date.parse(e.checked_at) > now.getTime() + DAY_MS) {
+      err(`checked_at ${JSON.stringify(e.checked_at)} is not a past date like 2026-12-02`);
+    }
+    if (![e.width, e.height].every((n) => Number.isInteger(n) && n >= 1 && n <= PHOTO_MAX)) err(`width and height must be whole numbers from 1 to ${PHOTO_MAX}`);
+    if (e.file !== `${e.asin}.jpg`) return err(`file ${JSON.stringify(e.file)} must be ${e.asin}.jpg`);
+    let bytes;
+    try { bytes = fs.readFileSync(path.join(path.dirname(file), e.file)); } catch { return err(`file ${e.file} is not beside the manifest`); }
+    const info = jpegInfo(bytes);
+    if (info.error) return err(`file ${e.file} ${info.error}`);
+    if (info.width !== e.width || info.height !== e.height) err(`file ${e.file} is ${info.width} x ${info.height}, not ${e.width} x ${e.height}`);
+    const { title, author, license, license_url, source_url, changes } = e;
+    commons[e.asin] = { src: `/photos/${e.file}`, width: e.width, height: e.height, title, author, license, license_url, source_url, changes, bytes };
+  });
+  return errors.length ? fail(errors) : { commons, errors: [] };
+}
+
 // The disclosure sentences, spelled out here so an edit to the templates cannot quietly drop them.
 export const FOOTER_SENTENCE = 'As an Amazon Associate we earn from qualifying purchases.';
 export const STRIP_SENTENCE = 'We earn a commission when you buy through our links.';
@@ -212,15 +349,43 @@ const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", dollar: '$', c
 // Character references as a browser reads them, so "&#36;5" is "$5" and "https&colon;//" is a link.
 const decode = (v) => v.replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));?/gi, (m, d, x, n) =>
   d || x ? String.fromCodePoint(Math.min(Number.parseInt(d || x, d ? 10 : 16), 0x10ffff)) : NAMED[n.toLowerCase()] ?? m);
-const attrsOf = (raw) => {
+const attrsOf = (raw, read = decode) => {
   const out = {};
   for (const [, k, a, b, c] of raw.matchAll(ATTR_RE)) {
     const key = k.toLowerCase();
-    if (!Object.hasOwn(out, key)) out[key] = decode(a ?? b ?? c ?? '');
+    if (!Object.hasOwn(out, key)) out[key] = read(a ?? b ?? c ?? '');
   }
   return out;
 };
 const classes = (a) => (a.class || '').split(/\s+/).filter(Boolean);
+const AMAZON_MEDIA_RE = /media-amazon\.com|images-amazon\.com|ssl-images-amazon|amazon-adsystem/i;
+const srcsetUrls = (v) => String(v ?? '').split(',').map((x) => x.trim().split(/\s+/)[0]);
+// With --images, the one place an Amazon image host may appear: an <img> drawn for a card whose src and every srcset
+// URL are, byte for byte, URLs the file holds for that card's ASIN, with no other attribute naming such a host.
+const isPhoto = (attrs, entry) => Boolean(entry) && attrs.src === entry.medium.url &&
+  srcsetUrls(attrs.srcset).every((u) => u === entry.medium.url || u === entry.large.url) &&
+  Object.entries(attrs).every(([k, v]) => k === 'src' || k === 'srcset' || !AMAZON_MEDIA_RE.test(v));
+const entryFor = (images, asin) => (images && typeof asin === 'string' && Object.hasOwn(images, asin) ? images[asin] : null);
+// A card's hosted Commons photo: only where no fresh Amazon photo covers its ASIN.
+const ownFor = (images, commons, asin) => (entryFor(images, asin) ? null : entryFor(commons, asin));
+const isOwn = (attrs, e) => Boolean(e) && attrs.src === e.src && attrs.width === String(e.width) && attrs.height === String(e.height) && !Object.hasOwn(attrs, 'srcset');
+
+// The spans of a page's card photos (isPhoto, read from the raw attributes, inside a <li class="card">).
+function photoSpans(s, images) {
+  const spans = [];
+  let asin = null;
+  let end = -1;
+  for (const m of s.matchAll(START_TAG_RE)) {
+    const name = m[1].toLowerCase();
+    if (name === 'li' && classes(attrsOf(m[2])).includes('card')) {
+      const close = s.slice(m.index).search(/<\/li\s*>/i);
+      [asin, end] = [attrsOf(m[2])['data-asin'], close < 0 ? s.length : m.index + close];
+    } else if (name === 'img' && m.index < end && isPhoto(attrsOf(m[2], (v) => v), entryFor(images, asin))) {
+      spans.push([m.index, m.index + m[0].length]);
+    }
+  }
+  return spans;
+}
 
 // The open elements around a point in the page, outermost first, each as { name, attrs }.
 function ancestors(s, at) {
@@ -494,7 +659,7 @@ function contrast(fg, bg) {
 
 // Runs the browser's card code (assets/picks.js) on every pick in a tiny stand-in DOM, through both the finder and
 // the name search, and checks each card it draws by the card rules. picks.js is our own file from this build.
-function auditScriptCards(js, json, tags) {
+function auditScriptCards(js, json, tags, images = null, commons = null) {
   const found = new Map();
   const flag = (kind, detail) => { if (!found.has(kind)) found.set(kind, `${kind} (${detail})`); };
   let data;
@@ -518,18 +683,24 @@ function auditScriptCards(js, json, tags) {
   const context = vm.createContext(sandbox);
   let script;
   try { script = new vm.Script(js, { filename: 'assets/picks.js' }); } catch (e) { return [`does not parse: ${e.message}`]; }
-  const ALLOWED = new Set(['li', 'div', 'span', 'p', 'h3', 'a', 'svg', 'use']);
+  const ALLOWED = new Set(['li', 'div', 'span', 'p', 'h3', 'a', 'svg', 'use', ...(images || commons ? ['img'] : [])]);
   const nodes = (n, out = []) => { if (n instanceof El) { out.push(n); n.children.forEach((c) => nodes(c, out)); } return out; };
   const textOf = (n) => (n instanceof El ? n.textContent + n.children.map(textOf).join('') : String(n));
   const check = (card, it) => {
     const all = nodes(card);
-    const words = [textOf(card), ...all.flatMap((n) => Object.values(n.attrs))].join(' ');
+    const own = ownFor(images, commons, it.a);
+    const credit = own && `/photo-credits/#p-${it.a}`;
+    const photo = (n) => n.tag === 'img' && Boolean((images && isPhoto(n.attrs, entryFor(images, it.a))) || isOwn(n.attrs, own));
+    if (own && !(all.some(photo) && all.some((n) => n.tag === 'a' && n.attrs.href === credit))) flag('a script-drawn card lacks its hosted photo or that photo\'s credit link', it.a);
+    const words = [textOf(card), ...all.flatMap((n) => Object.entries(n.attrs).filter(([k]) => !(photo(n) && (k === 'src' || k === 'srcset'))).map(([, v]) => v))].join(' ');
     if (PRICE_RE.test(words)) flag('a script-drawn card shows "$" and a digit', `${it.a}: ${words.match(PRICE_RE)[0]}`);
+    if (images && AMAZON_MEDIA_RE.test(words)) flag('a script-drawn card names an Amazon image or ad host outside its photo', it.a);
     for (const n of all) {
       if (!ALLOWED.has(n.tag)) flag(`a script-drawn card has a <${n.tag}>`, it.a);
+      else if (n.tag === 'img' && !photo(n)) flag('a script-drawn card has a <img> that is not its photo from the --images file', `${it.a}: ${n.attrs.src}`);
       if (n.tag === 'use' && !/^#g-[a-z]+$/.test(n.attrs.href || '')) flag('a script-drawn card uses an outside glyph', `${it.a}: ${n.attrs.href}`);
     }
-    const links = all.filter((n) => n.tag === 'a');
+    const links = all.filter((n) => n.tag === 'a' && !(credit && n.attrs.href === credit));
     if (!links.length) flag('a script-drawn card has no Amazon link', it.a);
     for (const a of links) {
       const m = (a.attrs.href || '').match(BUY_RE);
@@ -565,8 +736,11 @@ function auditScriptCards(js, json, tags) {
 // a digit in a card (server-drawn, script-drawn or added by CSS), no Amazon image, no em or en dash, no emoji,
 // only tagged amazon.com/dp links, nothing loaded from or sent to another host, and both disclosures on every
 // page, with no CSS or attribute that hides them. Returns error strings.
-export function auditFiles(files, config) {
+// With images (a checked --images file), a card's own photo is allowed (isPhoto) and nothing else changes.
+export function auditFiles(files, config, images = null, commons = null) {
   const errors = [];
+  // The only outbound links besides Amazon's: the manifest's own source and deed URLs, byte for byte, on the credits page.
+  const creditUrls = new Set(Object.values(commons || {}).flatMap((e) => [e.source_url, e.license_url]).filter(Boolean));
   const tags = new Set(Object.values(config.tags));
   const own = new URL(config.baseUrl).host;
   // The host a URL reaches from one of our pages, or its scheme when that is not http(s); null when it is ours.
@@ -591,9 +765,34 @@ export function auditFiles(files, config) {
     if (!/\.(html|css|js|json|xml)$/.test(rel)) continue;
     const s = String(content);
     const bad = (msg) => errors.push(`${rel}: ${msg}`);
+    // The file with its allowed photos taken out (blanked to the same length in a page), for the host and price checks.
+    const photos = images && rel.endsWith('.html') ? photoSpans(s, images) : [];
+    let plain = photos.reduce((x, [a, b]) => x.slice(0, a) + ' '.repeat(b - a) + x.slice(b), s);
+    if (images && rel.endsWith('.json')) {
+      try {
+        const data = JSON.parse(s);
+        for (const it of Array.isArray(data?.items) ? data.items : []) {
+          if (!Object.hasOwn(it, 'p')) continue;
+          const want = entryFor(images, it.a);
+          if (want && JSON.stringify(it.p) === JSON.stringify(want)) delete it.p;
+          else bad(`card ${it.a} has a photo that is not the one the --images file holds for it`);
+        }
+        plain = JSON.stringify(data);
+      } catch {}
+    }
+    if (rel.endsWith('.json')) {
+      try {
+        for (const it of JSON.parse(s)?.items ?? []) {
+          const e = Object.hasOwn(it, 'o') ? ownFor(images, commons, it.a) : null;
+          if (Object.hasOwn(it, 'o') && JSON.stringify(it.o) !== JSON.stringify(e && { src: e.src, width: e.width, height: e.height })) {
+            bad(`card ${it.a} has a hosted photo that is not the one the photo manifest holds for it`);
+          }
+        }
+      } catch {}
+    }
     if (DASH_RE.test(s)) bad('has an em or en dash');
     if (EMOJI_RE.test(s)) bad(`has an emoji (${s.match(EMOJI_RE)[0]})`);
-    if (/media-amazon\.com|images-amazon\.com|ssl-images-amazon|amazon-adsystem/i.test(s)) bad('names an Amazon image or ad host');
+    if (AMAZON_MEDIA_RE.test(plain)) bad('names an Amazon image or ad host');
     for (const [, u] of s.matchAll(/(?:url\(|@import\s*(?:url\()?)\s*['"]?([^'")\s;]+)/gi)) if (loadsFrom(u)) bad(`loads ${u} from another host`);
     for (const [, t] of decode(s).matchAll(/amazon\.com\/dp\/[^\s"'<>?\\]*\?tag=([^&"'<>\s\\]*)/g)) if (!tags.has(t)) bad(`links Amazon with tag ${t}, which is not in the config`);
     if (rel.endsWith('.js')) jsChecks(rel, s, bad);
@@ -619,10 +818,10 @@ export function auditFiles(files, config) {
     for (const m of s.matchAll(START_TAG_RE)) {
       if (m[1].toLowerCase() !== 'li' || !classes(attrsOf(m[2])).includes('card')) continue;
       const close = s.slice(m.index).search(/<\/li\s*>/i);
-      cards.push([m.index, close < 0 ? s.length : m.index + close]);
+      cards.push([m.index, close < 0 ? s.length : m.index + close, attrsOf(m[2])['data-asin']]);
     }
     for (const [a, b] of cards) {
-      const c = s.slice(a, b);
+      const c = plain.slice(a, b);
       const price = decode(c).match(PRICE_RE) || decode(c.replace(/<[^>]*>/g, '')).match(PRICE_RE);
       if (price) bad(`a card shows "$" and a digit: ${price[0]}`);
     }
@@ -632,15 +831,21 @@ export function auditFiles(files, config) {
       const [t, rawName, raw] = m;
       const name = rawName.toLowerCase();
       const at = attrsOf(raw);
+      const photo = photos.some(([a]) => a === m.index);
       if (name === 'style' || (name === 'script' && !at.src && !/json/i.test(at.type || ''))) {
         const close = s.toLowerCase().indexOf(`</${name}`, m.index + t.length);
         inline.push([name, s.slice(m.index + t.length, close < 0 ? s.length : close)]);
       }
-      if (name === 'img' && /amazon/i.test(t)) bad(`has an Amazon <img>: ${t}`);
+      if (name === 'img' && /amazon/i.test(t) && !photo) bad(`has an Amazon <img>: ${t}`);
+      else if (name === 'img' && !photo) {
+        const [a, b, asin] = cards.find(([x, y]) => x < m.index && m.index < y) || [];
+        if (!isOwn(at, ownFor(images, commons, asin))) bad(`has an <img> that is not its card's photo: ${t}`);
+        else if (!s.slice(a, b).includes(`href="/photo-credits/#p-${asin}"`)) bad(`card ${asin} shows a hosted photo with no credit link`);
+      }
       if (name === 'meta' && /refresh/i.test(at['http-equiv'] || '')) bad(`has a meta refresh: ${t}`);
       if (name === 'base') bad(`has a <base> tag: ${t}`);
       const href = at.href ?? at['xlink:href'];
-      if ((name === 'a' || name === 'area') && href !== undefined && foreign(href)) {
+      if ((name === 'a' || name === 'area') && href !== undefined && foreign(href) && !(rel === CREDITS_PAGE && name === 'a' && creditUrls.has(href))) {
         buys++;
         const ok = href.match(BUY_RE);
         if (!ok || !tags.has(ok[1])) bad(`outbound link is not amazon.com/dp with a configured tag: ${href}`);
@@ -649,7 +854,7 @@ export function auditFiles(files, config) {
       }
       if (at.rel === 'canonical') continue;
       for (const k of ['src', 'srcset', 'poster', 'data', 'action', 'formaction', 'background', 'ping', ...(name === 'a' || name === 'area' ? [] : ['href', 'xlink:href'])]) {
-        if (!Object.hasOwn(at, k)) continue;
+        if (!Object.hasOwn(at, k) || (photo && (k === 'src' || k === 'srcset'))) continue;
         const urls = k === 'srcset' ? at[k].split(',').map((x) => x.trim().split(/\s+/)[0]) : [at[k]];
         for (const u of urls) if (u && loadsFrom(u)) bad(`loads ${u} from another host: ${t}`);
       }
@@ -691,13 +896,15 @@ export function auditFiles(files, config) {
     }
   }
   if (files['assets/picks.js'] && files['assets/picks.json']) {
-    for (const e of auditScriptCards(String(files['assets/picks.js']), String(files['assets/picks.json']), tags)) errors.push(`assets/picks.js: ${e}`);
+    for (const e of auditScriptCards(String(files['assets/picks.js']), String(files['assets/picks.json']), tags, images, commons)) errors.push(`assets/picks.js: ${e}`);
   }
   return errors;
 }
 
 // Validates everything first and writes nothing unless the whole build is clean.
-export function build({ catalogDir, configPath, outDir, release = false }) {
+// imagesPath: a --images file, or null for a build with no Amazon images. now: the build time, for its age check.
+// photosPath: the Commons photo manifest, or null for none.
+export function build({ catalogDir, configPath, outDir, release = false, imagesPath = null, photosPath = null, now = new Date() }) {
   let config;
   try {
     config = JSON.parse(fs.readFileSync(configPath, 'utf8'));
@@ -710,10 +917,13 @@ export function build({ catalogDir, configPath, outDir, release = false }) {
     ...catalog.errors,
     ...validateRows(catalog.rows, catalog.labels),
   ];
+  const { images = null, errors: imageErrors = [] } = imagesPath ? loadImages(imagesPath, config.tags?.default, now) : {};
+  const { commons = null, errors: commonsErrors = [] } = photosPath ? loadCommons(photosPath, catalog.rows, now) : {};
+  errors.push(...imageErrors, ...commonsErrors);
   if (errors.length) return { errors, warnings: [], files: [] };
 
-  const files = renderSite({ ...config, baseUrl: config.baseUrl.replace(/\/$/, '') }, catalog.rows);
-  const audit = auditFiles(files, config).map((e) => `audit: ${e}`);
+  const files = renderSite({ ...config, baseUrl: config.baseUrl.replace(/\/$/, '') }, catalog.rows, images, commons);
+  const audit = auditFiles(files, config, images, commons).map((e) => `audit: ${e}`);
   if (release && audit.length) return { errors: audit, warnings: [], files: [] };
 
   if (fs.existsSync(outDir)) {
@@ -734,7 +944,7 @@ export function build({ catalogDir, configPath, outDir, release = false }) {
     const size = Buffer.byteLength(content);
     if (rel.endsWith('.html') && size > 100 * 1024) warnings.push(`${rel} is ${Math.round(size / 1024)} KB, over the 100 KB page budget`);
   }
-  return { errors: [], warnings, files: Object.keys(files) };
+  return { errors: [], warnings, files: Object.keys(files), photos: catalog.rows.filter((r) => entryFor(images, r.asin) || entryFor(commons, r.asin)).length };
 }
 
 function main() {
@@ -744,6 +954,8 @@ function main() {
       config: { type: 'string', default: path.join(ROOT, 'site.config.json') },
       out: { type: 'string', default: path.join(ROOT, 'dist') },
       release: { type: 'boolean', default: false },
+      images: { type: 'string' },
+      photos: { type: 'string', default: path.join(ROOT, 'static', 'photos', 'commons.json') },
     },
   });
   const outDir = path.resolve(values.out);
@@ -752,6 +964,8 @@ function main() {
     configPath: path.resolve(values.config),
     outDir,
     release: values.release,
+    imagesPath: values.images ? path.resolve(values.images) : null,
+    photosPath: path.resolve(values.photos),
   });
   if (result.errors.length) {
     console.error(`Build failed with ${result.errors.length} error(s):\n${result.errors.map((e) => `  ${e}`).join('\n')}`);
@@ -759,7 +973,7 @@ function main() {
   }
   for (const w of result.warnings) console.warn(`warning: ${w}`);
   const pages = result.files.filter((f) => f.endsWith('.html')).length;
-  console.log(`Built ${pages} pages (${result.files.length} files) into ${outDir}${values.release ? ' for release' : ''}`);
+  console.log(`Built ${pages} pages (${result.files.length} files) into ${outDir}${values.release ? ' for release' : ''}${result.photos ? ` with photos on ${result.photos} picks` : ''}`);
 }
 
 if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main();

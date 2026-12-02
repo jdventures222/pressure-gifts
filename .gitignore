@@ -2,3 +2,4 @@ dist/
 node_modules/
 .DS_Store
 catalog/*.evidence.json
+creators-images*.json

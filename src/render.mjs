@@ -1,5 +1,6 @@
 // Page templates. Input is a validated config and catalog; output is a map of dist-relative path to content.
-// Every catalog string goes through esc(). Cards never show a price or an image, only our own words and glyphs.
+// Every catalog string goes through esc(). Cards never show a price. They show our own glyphs, Amazon's photo
+// only when the build is given a fresh --images file, or else a credited Wikimedia Commons photo we host.
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { GLYPHS, glyphFor, sprite } from './glyphs.mjs';
@@ -8,6 +9,10 @@ const LANE_ORDER = ['gift-exchange', 'toys', 'kitchen'];
 const AGES = Array.from({ length: 13 }, (_, i) => i);
 const GUIDE_MIN = 3; // a toys age-and-budget guide page needs at least this many picks
 const TODAY_POOL = 42;
+// picks.js's photo lines, from the start marker line through the end marker line.
+export const PHOTO_LINES_RE = /^[ \t]*\/\/ photos: start\b[^\n]*\n[\s\S]*?^[ \t]*\/\/ photos: end\b[^\n]*\n/m;
+// picks.js's hosted photo lines, the same way, kept only when some card shows a Commons photo.
+export const HOSTED_LINES_RE = /^[ \t]*\/\/ hosted photos: start\b[^\n]*\n[\s\S]*?^[ \t]*\/\/ hosted photos: end\b[^\n]*\n/m;
 export const FOOTER_LINE = 'As an Amazon Associate we earn from qualifying purchases.';
 export const AUDIENCE_LINE = 'This site is for adult gift shoppers';
 export const STRIP_LINE = 'We earn a commission when you buy through our links.';
@@ -105,15 +110,23 @@ export function ageChip([min, max]) {
   return min === 0 ? `Baby to age ${max}` : `Ages ${min} to ${max}`;
 }
 
-// A pick: art panel (interest tint, pattern, glyph in a white disc), chip, eyebrow, title, blurb, Amazon pill.
-// data-for and data-ages feed the filter pills. No price and no band, ever.
-function card(it, tag, { hidden = false, rank = 0 } = {}) {
+// Amazon's photo as Amazon serves it, both sizes at their true widths; CSS fits it whole on white.
+export const PHOTO_SIZES = '(max-width: 39.99rem) 6rem, 24rem';
+const img = ({ medium: m, large: l, src, width, height }) => (src ? `<img src="${esc(src)}" width="${width}" height="${height}" alt="" decoding="async" loading="lazy">` : `<img src="${esc(m.url)}" srcset="${esc(m.url)} ${m.width}w, ${esc(l.url)} ${l.width}w" ` +
+  `sizes="${PHOTO_SIZES}" width="${m.width}" height="${m.height}" alt="" decoding="async" loading="lazy">`);
+
+// A pick: art panel (interest tint, pattern, glyph in a white disc; or a photo, linked like the pill), chip, eyebrow,
+// title, blurb, Amazon pill. data-for and data-ages feed the filter pills. No price and no band, ever.
+function card(it, tag, { hidden = false, rank = 0, photo = null } = {}) {
   const g = glyphFor(it.interests, it.lane, it.title);
   const eb = it.interests.length ? words(it.interests[0]) : '';
+  const badge = rank ? `<span class="rank tone-${toneOf(it.lane, it.budget)}">${rank}</span>` : '';
   return `<li class="card" data-asin="${it.asin}" data-for="|${esc(it.recipients.join('|'))}|"${it.ages ? ` data-ages="${it.ages[0]}-${it.ages[1]}"` : ''}${hidden ? ' hidden' : ''}>` +
-    `<div class="art k-${g}" aria-hidden="true"><span class="disc">${icon(g, 'glyph')}</span>${rank ? `<span class="rank tone-${toneOf(it.lane, it.budget)}">${rank}</span>` : ''}</div>` +
+    (photo
+      ? `<div class="art photo" aria-hidden="true"><a class="pic" href="https://www.amazon.com/dp/${it.asin}?tag=${tag}" data-asin="${it.asin}" rel="sponsored nofollow noopener" target="_blank" tabindex="-1">${img(photo)}</a>${badge}</div>`
+      : `<div class="art k-${g}" aria-hidden="true"><span class="disc">${icon(g, 'glyph')}</span>${badge}</div>`) +
     `<div class="body"><span class="tag">${esc(chipFor(it))}</span>${eb ? `<p class="eb k-${g}">${esc(eb)}</p>` : ''}<h3>${esc(it.title)}</h3><p class="blurb">${esc(it.blurb)}</p>` +
-    `<p class="foot"><span class="checked">Checked ${shortDate(it.checked_at)}</span><a class="buy" href="https://www.amazon.com/dp/${it.asin}?tag=${tag}" data-asin="${it.asin}" rel="sponsored nofollow noopener" target="_blank">` +
+    `<p class="foot"><span class="checked">Checked ${shortDate(it.checked_at)}${photo?.src ? ` · <a class="credit" href="/photo-credits/#p-${it.asin}">Photo credit</a>` : ''}</span><a class="buy" href="https://www.amazon.com/dp/${it.asin}?tag=${tag}" data-asin="${it.asin}" rel="sponsored nofollow noopener" target="_blank">` +
     `See it on Amazon<span class="vh">: ${esc(it.title)}, opens in a new tab</span>${icon('arrow')}</a></p></div></li>`;
 }
 
@@ -189,7 +202,9 @@ function channelJs(tags) {
 `;
 }
 
-export function renderSite(site, rows) {
+// images: null, or the items of a fresh --images file (ASIN -> { medium, large }), checked by build.mjs.
+// commons: null, or the checked Commons photo manifest (ASIN -> { src, width, height, credit fields, bytes }).
+export function renderSite(site, rows, images = null, commons = null) {
   const tag = site.tags.default;
   const lanes = LANE_ORDER.filter((l) => rows.some((r) => r.lane === l));
   const byLane = new Map(lanes.map((l) => [l, rows.filter((r) => r.lane === l)]));
@@ -199,8 +214,15 @@ export function renderSite(site, rows) {
   const hasGuide = (b, a) => guideItems(b, a).length >= GUIDE_MIN;
   const year = Number(newest(rows).slice(0, 4)) || new Date().getFullYear();
 
-  const css = fs.readFileSync(new URL('./site.css', import.meta.url), 'utf8');
-  const pickJs = fs.readFileSync(new URL('./picks.js', import.meta.url), 'utf8');
+  const amazonOf = (it) => (images && Object.hasOwn(images, it.asin) ? images[it.asin] : null);
+  // A fresh Amazon photo wins, then our hosted Commons photo, then the drawn tile.
+  const ownOf = (it) => (!amazonOf(it) && commons && Object.hasOwn(commons, it.asin) ? commons[it.asin] : null);
+  const photoOf = (it) => amazonOf(it) || ownOf(it);
+  const credited = [...new Map(rows.filter(ownOf).map((r) => [r.asin, r])).values()];
+  const css = fs.readFileSync(new URL('./site.css', import.meta.url), 'utf8') + (images || credited.length ? fs.readFileSync(new URL('./photos.css', import.meta.url), 'utf8') : '');
+  // Without photos the build drops picks.js's photo lines, so the file is the same as before they were added.
+  const pickSrc = fs.readFileSync(new URL('./picks.js', import.meta.url), 'utf8');
+  const pickJs = [[images, PHOTO_LINES_RE], [credited.length, HOSTED_LINES_RE]].reduce((js, [keep, re]) => (keep ? js : js.replace(re, '')), pickSrc);
   const uiJs = fs.readFileSync(new URL('./ui.js', import.meta.url), 'utf8');
   const siteJs = channelJs(site.tags);
   const picksJson = JSON.stringify({
@@ -209,6 +231,7 @@ export function renderSite(site, rows) {
     items: rows.map((r) => ({
       a: r.asin, t: r.title, d: r.blurb, l: r.lane, b: r.budget, g: r.ages,
       c: chipFor(r), k: shortDate(r.checked_at), i: r.interests, r: r.recipients, y: glyphFor(r.interests, r.lane, r.title),
+      ...(amazonOf(r) ? { p: amazonOf(r) } : ownOf(r) ? { o: { src: ownOf(r).src, width: ownOf(r).width, height: ownOf(r).height } } : {}),
     })),
   });
   const asset = {
@@ -219,7 +242,7 @@ export function renderSite(site, rows) {
     json: `/assets/picks.json?v=${hash(picksJson)}`,
   };
   const picksScript = `\n<script src="${asset.picks}" defer></script>`;
-  const list = (items, cls = '') => `<ul class="picks${cls ? ` ${cls}` : ''}">${items.map((it) => card(it, tag)).join('')}</ul>`;
+  const list = (items, cls = '') => `<ul class="picks${cls ? ` ${cls}` : ''}">${items.map((it) => card(it, tag, { photo: photoOf(it) })).join('')}</ul>`;
   const navItems = [...lanes.map((l) => [`/${l}/`, LANES[l].name, l]), ['/finder/', 'Gift finder', 'finder'], [`/${lanes[0]}/best/`, 'Best gifts', 'best']];
   const [w1, ...wRest] = site.name.split(' ');
   const brand = `<a class="brand" href="/"><span class="mark">${icon('bow')}</span><span class="word">${esc(w1)}${wRest.length ? ` <b>${esc(wRest.join(' '))}</b>` : ''}</span></a>`;
@@ -343,7 +366,7 @@ ${zone('alt', `<section class="today" id="today-picks" aria-labelledby="h-today"
 <p class="pill-eb on-dark">${icon('spark')}Changes daily</p><h2 id="h-today">Today's picks</h2>
 <p class="lede">Six gifts from across the site, with a new set every day at midnight.</p></div>
 <div class="countdown" aria-hidden="true"><span class="cd-l">New picks in</span><span class="cd">00</span><span class="cd">00</span><span class="cd">00</span></div><p class="vh" id="cd-text"></p></div>
-<ul class="picks" id="today">${pool.map((it, i) => card(it, tag, { hidden: i >= 6 })).join('')}</ul><script>${TODAY_JS}</script></section>`)}
+<ul class="picks" id="today">${pool.map((it, i) => card(it, tag, { hidden: i >= 6, photo: photoOf(it) })).join('')}</ul><script>${TODAY_JS}</script></section>`)}
 ${zone('white', `<section class="find find-home" aria-labelledby="h-search"><h2 id="h-search">Find a gift by name</h2>${searchBlock}</section>`)}
 ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, by lane and budget`,
     'A top 10 for each lane, a quick answer for every budget and a short guide to choosing well.', `/${lanes[0]}/best/`, 'See the list',
@@ -385,7 +408,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 <section id="glance" aria-labelledby="h-glance"><h2 id="h-glance">At a glance</h2><div class="frame"><table class="glance"><thead><tr><th scope="col">Budget</th><th scope="col">Good for</th><th scope="col">Top pick</th><th scope="col">Picks</th></tr></thead><tbody>` +
   tops.map(([b, it]) => `<tr><th scope="row" data-l="Budget"><a href="${bandHref(b)}">${band(b)}</a></th><td data-l="Good for">${esc(info.tiles[b] || '')}</td><td data-l="Top pick">${esc(it.title)}</td><td data-l="Picks">${bands.get(b).length}</td></tr>`).join('') +
   `</tbody></table></div></section>
-<section id="top" aria-labelledby="h-top"><h2 id="h-top">Our top ${top.length}</h2><div class="ranked"><ol class="picks">${top.map((it, i) => card(it, tag, { rank: i + 1 })).join('')}</ol></div>` +
+<section id="top" aria-labelledby="h-top"><h2 id="h-top">Our top ${top.length}</h2><div class="ranked"><ol class="picks">${top.map((it, i) => card(it, tag, { rank: i + 1, photo: photoOf(it) })).join('')}</ol></div>` +
   ld({ '@type': 'ItemList', name: bestTitle, numberOfItems: top.length, itemListElement: top.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, url: `https://www.amazon.com/dp/${it.asin}?tag=${tag}` })) }) + `</section>
 <section id="guide" class="prose" aria-labelledby="h-guide"><h2 id="h-guide">How to choose</h2>${info.guide.map((p, i) => `${info.heads[i] ? `<h3>${esc(info.heads[i])}</h3>` : ''}<p>${esc(p)}</p>`).join('')}</section>
 <section id="budgets" class="bud" aria-labelledby="h-bands"><h2 id="h-bands">Browse by budget</h2>${tiles(l, bands)}</section>
@@ -466,14 +489,29 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 <section aria-labelledby="h-budget"><h2 id="h-budget">How the budgets work</h2>
 <p>Each gift sits in a budget by the price we saw when we checked it. For most picks that was the price on Amazon. For some it was the price at another store, such as Walmart, Kroger or Best Buy, at the maker's own shop, or in an article or price tracker that listed it. Some sit one band up, because we round up when a price is close to a band's limit or briefly marked down.</p>
 <p>Amazon sets the price and it can change at any time, so the price on the Amazon listing is the one that counts.</p>
-<p>We do not show a price or an Amazon photo for any gift. Each link opens the product's own page on amazon.com.</p></section>
+<p>${images ? `We do not show a price for any gift. Product photos come from Amazon${credited.length ? ', or from Wikimedia Commons where <a href="/photo-credits/">credited</a>' : ''}.`
+    : `We do not show a price or an Amazon photo for any gift.${credited.length ? ' Some gifts show a photo from Wikimedia Commons, used under its free license and credited on the <a href="/photo-credits/">Photo credits page</a>.' : ''}`} Each link opens the product's own page on amazon.com.</p></section>
 <section aria-labelledby="h-earn"><h2 id="h-earn">How this site earns money</h2>
 <p>${FOOTER_LINE} Every Amazon link here carries our Associates tag, so Amazon may pay us a commission when you buy through one. You pay the same price either way.</p>
 <p>A link shared on X, Reddit, Pinterest, TikTok or YouTube may carry a tag for that channel, so we can see which places send shoppers. Amazon's reports show us totals, not who you are.</p></section>
 <section aria-labelledby="h-privacy"><h2 id="h-privacy">Privacy</h2>
-<p>This site sets no cookies and has no accounts. If you arrive from a link marked for X, Reddit, Pinterest, TikTok or YouTube, this browser tab remembers that until you close it, so the right tag goes on your Amazon link.</p></section>
+<p>This site sets no cookies and has no accounts. If you arrive from a link marked for X, Reddit, Pinterest, TikTok or YouTube, this browser tab remembers that until you close it, so the right tag goes on your Amazon link.${images ? ' Product photos load from Amazon\'s image servers, so your browser asks Amazon for them when a page opens.' : ''}</p></section>
 <p class="actions"><a class="btn btn-primary" href="/">See gifts by budget${icon('arrow')}</a></p></div>`),
   });
+
+  if (credited.length) {
+    page('/photo-credits/', {
+      title: 'Photo credits',
+      desc: 'Where each gift photo on this site comes from, who took it and the free license it is used under.',
+      body: head({ hero: true, c: crumbs([['/', 'Home'], ['/about/', 'About']], 'Photo credits', site.baseUrl, '/photo-credits/'), h1: 'Photo credits',
+        lede: 'These photos come from Wikimedia Commons. Each one is used under the free license named with it.' }) +
+        zone('', `<ol class="prose credits">${credited.map((r) => {
+          const e = ownOf(r);
+          const license = e.license_url ? `licensed under <a href="${esc(e.license_url)}">${esc(e.license)}</a>` : 'in the public domain';
+          return `<li id="p-${r.asin}"><h2>${esc(r.title)}</h2><p><a href="${esc(e.source_url)}">${esc(e.title)}</a> by ${esc(e.author)}, ${license}. Changes: ${esc(e.changes)}.</p></li>`;
+        }).join('')}</ol>`),
+    });
+  }
 
   page('/404.html', {
     title: 'Page not found', noindex: true,
@@ -491,6 +529,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
   files['assets/picks.json'] = picksJson;
   for (const f of fs.readdirSync(FONT_DIR)) if (/\.(woff2|txt)$/.test(f)) files[`fonts/${f}`] = fs.readFileSync(new URL(f, FONT_DIR));
   for (const f of fs.readdirSync(ICON_DIR)) if (/\.(svg|png)$/.test(f)) files[f] = fs.readFileSync(new URL(f, ICON_DIR));
+  for (const r of credited) files[ownOf(r).src.slice(1)] = ownOf(r).bytes;
   for (const f of fs.readdirSync(OG_DIR)) if (/\.png$/.test(f)) files[`og/${f}`] = fs.readFileSync(new URL(f, OG_DIR));
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((u) => `<url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
   files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${site.baseUrl}/sitemap.xml\n`;

@@ -1,0 +1,67 @@
+[
+  {
+    "asin": "1932188126",
+    "file": "1932188126.jpg",
+    "width": 600,
+    "height": 576,
+    "title": "File:Bananagrams-game.jpg",
+    "author": "Evan-Amos",
+    "license": "Public domain",
+    "license_url": null,
+    "source_url": "https://commons.wikimedia.org/wiki/File:Bananagrams-game.jpg",
+    "changes": "resized",
+    "checked_at": "2026-12-02"
+  },
+  {
+    "asin": "B077Z1R28P",
+    "file": "B077Z1R28P.jpg",
+    "width": 600,
+    "height": 585,
+    "title": "File:Taco Cat Goat Cheese Pizza Card Game.jpg",
+    "author": "Dragonhawk12",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Taco_Cat_Goat_Cheese_Pizza_Card_Game.jpg",
+    "changes": "resized",
+    "checked_at": "2026-12-02"
+  },
+  {
+    "asin": "B00ABA0ZOA",
+    "file": "B00ABA0ZOA.jpg",
+    "width": 415,
+    "height": 600,
+    "title": "File:Jenga (31971964636).jpg",
+    "author": "Sheila Sund from Salem, United States",
+    "license": "CC BY 2.0",
+    "license_url": "https://creativecommons.org/licenses/by/2.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Jenga_(31971964636).jpg",
+    "changes": "cropped and resized",
+    "checked_at": "2026-12-02"
+  },
+  {
+    "asin": "B0922MFRM7",
+    "file": "B0922MFRM7.jpg",
+    "width": 600,
+    "height": 236,
+    "title": "File:Victorinox Fibrox 5.2063.20 chef’s knife.jpg",
+    "author": "Francis Flinch",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Victorinox_Fibrox_5.2063.20_chef%27s_knife.jpg",
+    "changes": "cropped and resized",
+    "checked_at": "2026-12-02"
+  },
+  {
+    "asin": "B001SN8GF4",
+    "file": "B001SN8GF4.jpg",
+    "width": 500,
+    "height": 446,
+    "title": "File:Telestrations party game of drawing and guessing 02.jpg",
+    "author": "Harrison Keely",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "source_url": "https://commons.wikimedia.org/wiki/File:Telestrations_party_game_of_drawing_and_guessing_02.jpg",
+    "changes": "cropped and resized",
+    "checked_at": "2026-12-02"
+  }
+]

@@ -10,7 +10,10 @@ import { BUILD_MARKER } from '../build.mjs';
 
 const dir = tmpDir();
 after(() => fs.rmSync(dir, { recursive: true, force: true }));
-const run = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'build.mjs'), ...args], { encoding: 'utf8' });
+// The fixture catalog holds none of the photo manifest's ASINs, so these builds name an empty manifest.
+const NO_PHOTOS = path.join(dir, 'no-photos.json');
+fs.writeFileSync(NO_PHOTOS, '[]');
+const run = (...args) => spawnSync(process.execPath, [path.join(ROOT, 'build.mjs'), '--photos', NO_PHOTOS, ...args], { encoding: 'utf8' });
 const PENDING = { default: 'PENDING', x: 'PENDING', reddit: 'PENDING' };
 const REAL = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')).tags;
 
@@ -85,7 +88,7 @@ test('a template that drops the footer sentence fails the --release audit and wr
   const before = fs.readFileSync(render, 'utf8');
   fs.writeFileSync(render, before.replace("'As an Amazon Associate we earn from qualifying purchases.'", "'We may earn from purchases.'"));
   assert.notEqual(fs.readFileSync(render, 'utf8'), before, 'the planted break must land');
-  const build = (...args) => spawnSync(process.execPath, [path.join(copy, 'build.mjs'), '--catalog', FIXTURES, ...args], { encoding: 'utf8' });
+  const build = (...args) => spawnSync(process.execPath, [path.join(copy, 'build.mjs'), '--photos', NO_PHOTOS, '--catalog', FIXTURES, ...args], { encoding: 'utf8' });
   const out = path.join(dir, 'copy-release');
   const r = build('--release', '--out', out);
   assert.notEqual(r.status, 0);
@@ -119,7 +122,7 @@ test('each of the final verifier\'s hiding tricks, planted in the templates, fai
     fs.writeFileSync(file, fn(before));
     assert.notEqual(fs.readFileSync(file, 'utf8'), before, `the planted break in ${name} must land`);
     const out = path.join(dir, 'tricks-out');
-    const r = spawnSync(process.execPath, [path.join(copy, 'build.mjs'), '--release', '--catalog', FIXTURES, '--out', out], { encoding: 'utf8' });
+    const r = spawnSync(process.execPath, [path.join(copy, 'build.mjs'), '--photos', NO_PHOTOS, '--release', '--catalog', FIXTURES, '--out', out], { encoding: 'utf8' });
     fs.writeFileSync(file, before);
     assert.notEqual(r.status, 0, `${re} built anyway`);
     assert.match(r.stderr, re);
