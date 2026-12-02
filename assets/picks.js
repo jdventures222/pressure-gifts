@@ -41,9 +41,19 @@
     }, 'See it on Amazon', el('span', { class: 'vh' }, ': ' + it.t + ', opens in a new tab'), glyph('arrow', 'i'));
     const body = el('div', { class: 'body' }, el('span', { class: 'tag' }, it.c));
     if (it.i.length) body.append(el('p', { class: 'eb k-' + it.y }, words(it.i[0])));
-    body.append(el('h3', {}, it.t), el('p', { class: 'blurb' }, it.d),
-      el('p', { class: 'foot' }, el('span', { class: 'checked' }, 'Checked ' + it.k), buy));
+    const checked = el('span', { class: 'checked' }, 'Checked ' + it.k);
+    body.append(el('h3', {}, it.t), el('p', { class: 'blurb' }, it.d), el('p', { class: 'foot' }, checked, buy));
     const art = el('div', { class: 'art k-' + it.y, 'aria-hidden': 'true' }, el('span', { class: 'disc' }, glyph(it.y)));
+    // hosted photos: start (kept only when some card shows a Wikimedia Commons photo, credited on /photo-credits/)
+    if (it.o) {
+      art.setAttribute('class', 'art photo');
+      art.replaceChildren(el('a', {
+        class: 'pic', href: 'https://www.amazon.com/dp/' + it.a + '?tag=' + tag, 'data-asin': it.a,
+        rel: 'sponsored nofollow noopener', target: '_blank', tabindex: '-1',
+      }, el('img', { src: it.o.src, width: it.o.width, height: it.o.height, alt: '', decoding: 'async', loading: 'lazy' })));
+      checked.append(' · ', el('a', { class: 'credit', href: '/photo-credits/#p-' + it.a }, 'Photo credit'));
+    }
+    // hosted photos: end
     return el('li', { class: 'card', 'data-asin': it.a }, art, body);
   }
 

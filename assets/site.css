@@ -565,3 +565,26 @@ footer.site p { max-width: 46rem; margin-top: .5rem; }
 .card h3, .card .blurb { text-wrap: pretty; }
 .tile, .buy, .btn, .tab, .cta-pill { -webkit-tap-highlight-color: transparent; }
 ::selection { background: rgba(245, 195, 59, .45); color: var(--ink); }
+
+/* Product photos: Amazon's (build.mjs --images) or a credited Wikimedia Commons photo we host, whole, at its own
+   proportions, on white in the art panel.
+   Amazon allows resizing a photo only in a way that keeps its proportions: no crop, stretch, filter or overlay on it,
+   so the photo's box clears the chip and the rank badge instead of sitting under them. */
+.art.photo { background: #fff; }
+.art.photo::before, .art.photo::after { content: none; }
+.pic { position: absolute; inset: 0; padding: 3rem 1rem 1rem; }
+.pic img { display: block; width: 100%; height: 100%; object-fit: contain; }
+@container (min-width: 34rem) {
+  .ranked .pic { left: 4.5rem; }
+}
+@media (max-width: 39.99rem) {
+  .art.photo { box-shadow: inset 0 0 0 1px var(--line); }
+  .pic { padding: .375rem; }
+  .ranked .photo .rank { inset: 0 0 auto; height: 1.75rem; font-size: 1.0625rem; }
+  .ranked .photo .pic { top: 1.75rem; }
+}
+.checked .credit { color: inherit; text-underline-offset: .15em; }
+.credits { margin: 0; padding: 0; list-style: none; }
+.credits li + li { margin-top: 2rem; }
+.credits h2 { font-size: 1.1875rem; }
+.credits p { overflow-wrap: anywhere; }
