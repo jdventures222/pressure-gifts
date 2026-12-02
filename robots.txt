@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gifts.pressure.bar/sitemap.xml
