@@ -4,6 +4,9 @@
   "tags": {
     "default": "pressuregifts-20",
     "x": "pressuregiftsx-20",
-    "reddit": "pressuregiftsrd-20"
+    "reddit": "pressuregiftsrd-20",
+    "pinterest": "pressuregiftspin-20",
+    "tiktok": "pressuregiftstt-20",
+    "youtube": "pressuregiftsyt-20"
   }
 }

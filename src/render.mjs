@@ -165,13 +165,16 @@ export const TODAY_JS = "(()=>{const l=document.getElementById('today');if(!l)re
   'c.forEach((e,i)=>{e.hidden=i>=6})})();';
 
 function channelJs(tags) {
-  return `// Swaps in the tracking ID for the channel a visitor came from (?ch=x, ?ch=reddit or ?ch=rd), at click time.
-// The link stays a plain amazon.com/dp URL; only its tag changes.
+  const byChannel = Object.fromEntries(Object.entries(tags).filter(([c]) => c !== 'default'));
+  return `// Swaps in the tracking ID for the channel a visitor came from (?ch=x, reddit, pinterest, tiktok or youtube,
+// or the short rd, pin, tt or yt), at click time. The link stays a plain amazon.com/dp URL; only its tag changes.
 (() => {
-  const TAGS = ${JSON.stringify({ x: tags.x, reddit: tags.reddit })};
-  const known = (c) => c === 'x' || c === 'reddit';
+  const TAGS = ${JSON.stringify(byChannel)};
+  const SHORT = { rd: 'reddit', pin: 'pinterest', tt: 'tiktok', yt: 'youtube' };
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+  const known = (c) => has(TAGS, c);
   const q = new URLSearchParams(location.search).get('ch');
-  let ch = q === 'rd' ? 'reddit' : q;
+  let ch = has(SHORT, q) ? SHORT[q] : q;
   try {
     if (known(ch)) sessionStorage.setItem('gf-ch', ch);
     else ch = sessionStorage.getItem('gf-ch');
@@ -466,9 +469,9 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 <p>We do not show a price or an Amazon photo for any gift. Each link opens the product's own page on amazon.com.</p></section>
 <section aria-labelledby="h-earn"><h2 id="h-earn">How this site earns money</h2>
 <p>${FOOTER_LINE} Every Amazon link here carries our Associates tag, so Amazon may pay us a commission when you buy through one. You pay the same price either way.</p>
-<p>A link shared on X or Reddit may carry a tag for that channel, so we can see which places send shoppers. Amazon's reports show us totals, not who you are.</p></section>
+<p>A link shared on X, Reddit, Pinterest, TikTok or YouTube may carry a tag for that channel, so we can see which places send shoppers. Amazon's reports show us totals, not who you are.</p></section>
 <section aria-labelledby="h-privacy"><h2 id="h-privacy">Privacy</h2>
-<p>This site sets no cookies and has no accounts. If you arrive from a link marked for X or Reddit, this browser tab remembers that until you close it, so the right tag goes on your Amazon link.</p></section>
+<p>This site sets no cookies and has no accounts. If you arrive from a link marked for X, Reddit, Pinterest, TikTok or YouTube, this browser tab remembers that until you close it, so the right tag goes on your Amazon link.</p></section>
 <p class="actions"><a class="btn btn-primary" href="/">See gifts by budget${icon('arrow')}</a></p></div>`),
   });
 

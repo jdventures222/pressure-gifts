@@ -174,11 +174,19 @@ test('the channel script swaps the tag at click time and keeps a plain amazon.co
   assert.equal(click('?ch=x', store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.x}`);
   assert.equal(click('?ch=reddit', store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.reddit}`);
   assert.equal(click('?ch=rd', store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.reddit}`);
+  for (const [long, short] of [['pinterest', 'pin'], ['tiktok', 'tt'], ['youtube', 'yt']]) {
+    assert.equal(click(`?ch=${long}`, store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS[long]}`, long);
+    assert.equal(click(`?ch=${short}`, store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS[long]}`, short);
+  }
   assert.equal(click('?ch=x', broken), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.x}`);
   assert.equal(click('?ch=evil', store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.default}`);
+  for (const odd of ['default', 'toString', '__proto__', 'constructor', 'hasOwnProperty'])
+    assert.equal(click(`?ch=${odd}`, store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.default}`, odd);
   assert.equal(click('', store()), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.default}`);
   const s = store(); click('?ch=reddit', s);
   assert.equal(click('', s), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.reddit}`, 'later pages in the tab keep the channel');
+  const p = store(); click('?ch=pin', p);
+  assert.equal(click('', p), `https://www.amazon.com/dp/B0TEST0001?tag=${TAGS.pinterest}`, 'a short channel is kept under its long name');
 });
 
 // Design rules: tile text colors, self-hosted fonts, no emoji, page weight.
