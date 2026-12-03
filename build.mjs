@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 import vm from 'node:vm';
+import { webcrypto } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { renderSite } from './src/render.mjs';
 import { checkEntry } from './src/images.mjs';
@@ -42,7 +43,7 @@ const NUM_WORD = '(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twe
 const PRICE_WORDS_RE = new RegExp(`\\bon[- ]sale\\b|%\\s*off\\b|\\bpercent\\s+off\\b|\\bbucks\\b|\\b${NUM_WORD}(?:[- ]${NUM_WORD})*[\\s-]+dollars?\\b|` +
   '\\b\\d+\\.\\d{2}\\b(?!\\s*-?\\s*(?:inch(?:es)?|oz|ounces?|qt|quarts?|cups?|lbs?|pounds?|mm|cm|ft|feet|ml|l|liters?|gal(?:lons?)?)\\b)', 'i');
 // Popularity, quality and price claims we cannot back, in a title or a blurb: say what the product is and does.
-const CLAIM_RE = /\b(?:lov(?:e|ed|es)|beloved|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|highly[- ]rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?|award[- ]?winn(?:ing|ers?)|[1-5](?:\.\d)?[- ]?stars?|(?:four|five)-stars?)\b|#\s*1\b|[\u2605\u2606\u2B50]|\bbest\b(?:[^.!?:;]|\.\d){0,40}\b(?:you can buy|money can buy|on the market)\b/i;
+export const CLAIM_RE = /\b(?:lov(?:e|ed|es)|beloved|hits?|favou?rites?|best[- ]?sell\w*|best[- ](?:price|value)|top[- ]?rated|highly[- ]rated|top[- ]?sell\w*|popular\w*|everyone|perfect\w*|must[- ]?haves?|expert[- ]picked|hand[- ]picked|curated|deals?|steals?|bargains?|award[- ]?winn(?:ing|ers?)|[1-5](?:\.\d)?[- ]?stars?|(?:four|five)-stars?)\b|#\s*1\b|[\u2605\u2606\u2B50]|\bbest\b(?:[^.!?:;]|\.\d){0,40}\b(?:you can buy|money can buy|on the market)\b/i;
 // Hype the design rules ban: no "!" and no "elevate".
 const LOUD_RE = /!|\belevat(?:e|es|ed|ing)\b/i;
 // Product names that hold a claim word as part of the name.
@@ -364,11 +365,11 @@ const attrsOf = (raw, read = decode) => {
 };
 const classes = (a) => (a.class || '').split(/\s+/).filter(Boolean);
 const AMAZON_MEDIA_RE = /media-amazon\.com|images-amazon\.com|ssl-images-amazon|amazon-adsystem/i;
-const srcsetUrls = (v) => String(v ?? '').split(',').map((x) => x.trim().split(/\s+/)[0]);
-// With --images, the one place an Amazon image host may appear: an <img> drawn for a card whose src and every srcset
-// URL are, byte for byte, URLs the file holds for that card's ASIN, with no other attribute naming such a host.
+// With --images, the one place an Amazon image host may appear: an <img> drawn for a card whose src and srcset are,
+// byte for byte, the ones render.mjs and picks.js write from the file's entry for that card's ASIN, with no other
+// attribute naming such a host.
 const isPhoto = (attrs, entry) => Boolean(entry) && attrs.src === entry.medium.url &&
-  srcsetUrls(attrs.srcset).every((u) => u === entry.medium.url || u === entry.large.url) &&
+  attrs.srcset === `${entry.medium.url} ${entry.medium.width}w, ${entry.large.url} ${entry.large.width}w` &&
   Object.entries(attrs).every(([k, v]) => k === 'src' || k === 'srcset' || !AMAZON_MEDIA_RE.test(v));
 const entryFor = (images, asin) => (images && typeof asin === 'string' && Object.hasOwn(images, asin) ? images[asin] : null);
 // A card's hosted Commons photo: only where no fresh Amazon photo covers its ASIN.
@@ -385,7 +386,10 @@ const isPinSave = (href, own) => {
 };
 const isOwn = (attrs, e) => Boolean(e) && attrs.src === e.src && attrs.width === String(e.width) && attrs.height === String(e.height) && !Object.hasOwn(attrs, 'srcset');
 
-// The spans of a page's card photos (isPhoto, read from the raw attributes, inside a <li class="card">).
+const ATTR_AT_RE = new RegExp(ATTR_RE.source, 'dg');
+// The spans of a page's card photos (isPhoto, read from the raw attributes, inside a <li class="card">), each as
+// [start, end, values]: values are the spans of the src and srcset values isPhoto read (the first of each name, as
+// attrsOf and a browser take), the only part of the tag the host and price checks may skip.
 function photoSpans(s, images) {
   const spans = [];
   let asin = null;
@@ -396,7 +400,17 @@ function photoSpans(s, images) {
       const close = s.slice(m.index).search(/<\/li\s*>/i);
       [asin, end] = [attrsOf(m[2])['data-asin'], close < 0 ? s.length : m.index + close];
     } else if (name === 'img' && m.index < end && isPhoto(attrsOf(m[2], (v) => v), entryFor(images, asin))) {
-      spans.push([m.index, m.index + m[0].length]);
+      const base = m.index + 1 + m[1].length;
+      const seen = new Set();
+      const values = [];
+      for (const a of m[2].matchAll(ATTR_AT_RE)) {
+        const key = a[1].toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const v = a.indices[2] ?? a.indices[3] ?? a.indices[4];
+        if ((key === 'src' || key === 'srcset') && v) values.push([base + v[0], base + v[1]]);
+      }
+      spans.push([m.index, m.index + m[0].length, values]);
     }
   }
   return spans;
@@ -747,6 +761,107 @@ function auditScriptCards(js, json, tags, images = null, commons = null) {
   return [...found.values()];
 }
 
+// Runs the Secret Santa script (assets/santa.js) on a tiny stand-in DOM. With names, it fills the draw form at limit and
+// submits it; else it opens the reveal page at hash and, when tap is set, taps its button. Tests use it too.
+export function runSanta(js, { bands, names = null, limit = String(bands[0]), hash = '', tap = true, host = 'gifts.example.com', getRandomValues = (a) => webcrypto.getRandomValues(a) }) {
+  const flags = [];
+  const made = [];
+  class El {
+    constructor(tag) { Object.assign(this, { tag, attrs: {}, children: [], dataset: {}, value: '', hidden: false, on: {} }); }
+    set innerHTML(v) { flags.push(`sets innerHTML (${String(v).slice(0, 80)})`); }
+    set outerHTML(v) { flags.push(`sets outerHTML (${String(v).slice(0, 80)})`); }
+    insertAdjacentHTML() { flags.push('calls insertAdjacentHTML'); }
+    get textContent() { return this.children.map((c) => (c instanceof El ? c.textContent : c)).join(''); }
+    set textContent(v) { this.children = [String(v)]; }
+    setAttribute(k, v) { this.attrs[String(k).toLowerCase()] = String(v); }
+    removeAttribute(k) { delete this.attrs[String(k).toLowerCase()]; }
+    append(...k) { this.children.push(...k.map((c) => (c instanceof El ? c : String(c)))); }
+    replaceChildren(...k) { this.children = []; this.append(...k); }
+    addEventListener(t, f) { (this.on[t] ||= []).push(f); }
+    fire(t) {
+      let stopped = false;
+      try { for (const f of this.on[t] || []) f({ type: t, target: this, preventDefault: () => { stopped = true; } }); } catch (e) { flags.push(`fails on ${t}: ${e.message}`); }
+      return stopped;
+    }
+    focus() {}
+  }
+  const ids = names ? ['santa', 'santa-form', 'santa-draw', 'santa-names', 'santa-names-err', 'santa-limit', 'santa-limit-err', 'santa-out'] : ['reveal', ...bands.map((b) => `santa-b${b}`)];
+  const els = Object.fromEntries(ids.map((id) => [id, Object.assign(new El('div'), { id })]));
+  (els.santa || els.reveal).dataset.bands = bands.join(' ');
+  for (const b of bands) if (els[`santa-b${b}`]) els[`santa-b${b}`].hidden = true;
+  if (names) {
+    els['santa-names'].value = names.join('\n');
+    els['santa-limit'].value = limit;
+  }
+  const context = vm.createContext({
+    document: {
+      getElementById: (id) => els[id] || null,
+      createElement: (t) => { const n = new El(String(t).toLowerCase()); made.push(n); return n; },
+      write: () => flags.push('calls document.write'), writeln: () => flags.push('calls document.writeln'),
+    },
+    location: { hash, origin: `https://${host}`, pathname: names ? '/secret-santa/' : '/secret-santa/reveal/' },
+    crypto: { getRandomValues },
+    TextEncoder, TextDecoder, atob, btoa,
+  });
+  try { new vm.Script(js, { filename: 'assets/santa.js' }).runInContext(context, { timeout: 1000 }); } catch (e) { flags.push(`does not run: ${e.message}`); }
+  const prevented = names ? els['santa-form'].fire('submit') : null;
+  if (!names && tap) made.find((n) => n.tag === 'button')?.fire('click');
+  const all = (n) => (n instanceof El ? [n, ...n.children.flatMap(all)] : []);
+  const root = els['santa-out'] || els.reveal;
+  // Getters, so a test that presses more controls through els reads the page as it is then.
+  return {
+    flags, made, prevented, els, get text() { return root.textContent; },
+    get links() { return all(root).filter((n) => n.attrs['data-url']).map((n) => ({ text: n.textContent, url: n.attrs['data-url'], copied: n.attrs['data-copied'] })); },
+    get errors() { return names ? [els['santa-names-err'].textContent, els['santa-limit-err'].textContent].filter(Boolean) : []; },
+    get shown() { return bands.filter((b) => els[`santa-b${b}`] && !els[`santa-b${b}`].hidden); },
+  };
+}
+
+// What the draw script may never name: a way to parse a string as markup, to store something or to send it.
+const SANTA_BANNED_RE = /\b(?:innerHTML|outerHTML|insertAdjacentHTML|createContextualFragment|DOMParser|srcdoc|write|writeln|cookie|localStorage|sessionStorage|indexedDB|caches|fetch|XMLHttpRequest|sendBeacon|WebSocket|EventSource|postMessage|eval|Function|import|window|globalThis|history|open)\b/;
+export const HOSTILE_NAME = '<img src=x onerror=alert(1)>';
+// Draws three names, one of them markup, and opens each link on the reveal page: every node must be one of a few
+// plain tags with text in it, the form must not submit, and each link must carry the names only in its #fragment.
+function auditSanta(js, page, host) {
+  const found = [];
+  const banned = js.match(SANTA_BANNED_RE);
+  if (banned) found.push(`names ${banned[0]}; the draw writes text nodes only, stores nothing and sends nothing`);
+  const form = page.match(/<form id="santa-form"[\s\S]*?<\/form>/)?.[0];
+  if (!form || /\s(?:name|action|method|formaction)\s*=/i.test(form)) found.push('the draw form is missing, or has a name, action or method that could put names in a URL');
+  const bands = (page.match(/<div id="santa" class="santa" data-bands="([\d ]+)">/)?.[1] || '').split(' ').map(Number).filter(Boolean);
+  if (!bands.length) return [...found, 'the draw page names no spending limits'];
+  const PLAIN = new Set(['h2', 'p', 'ul', 'li', 'button', 'span', 'a']);
+  const check = (run, what) => {
+    for (const f of run.flags) found.push(`${what} ${f}`);
+    for (const n of run.made) {
+      if (!PLAIN.has(n.tag)) found.push(`${what} draws a <${n.tag}>`);
+      for (const [k, v] of Object.entries(n.attrs)) if (/^on/.test(k) || (k === 'href' && !/^\/(?!\/)[\w/-]*$/.test(v))) found.push(`${what} sets ${k}="${v}"`);
+    }
+  };
+  const org = runSanta(js, { bands, names: [HOSTILE_NAME, 'Avery', 'Jordan'], host });
+  check(org, 'the draw');
+  if (org.prevented !== true) found.push('the draw form is not kept from submitting');
+  const prefix = `https://${host}/secret-santa/reveal/#`;
+  if (org.links.length !== 3 || org.links.some((l) => !l.url.startsWith(prefix) || !/^[\w-]+$/.test(l.url.slice(prefix.length)))) {
+    found.push('the draw does not give one reveal link per name with the names only in its #fragment');
+  }
+  if (!org.links.some((l) => l.text === `Copy ${HOSTILE_NAME}'s link`)) found.push('a name with markup in it does not show as plain text on the draw');
+  const before = [];
+  const after = [];
+  for (const l of org.links) {
+    const hash = l.url.slice(l.url.indexOf('#'));
+    before.push(runSanta(js, { bands, hash, tap: false, host }));
+    after.push(runSanta(js, { bands, hash, host }));
+  }
+  [...before, ...after].forEach((r) => check(r, 'the reveal page'));
+  if (!before.some((r) => r.text.startsWith(`${HOSTILE_NAME}, `)) || !after.some((r) => r.text.includes(HOSTILE_NAME))) found.push('a name with markup in it does not show as plain text on the reveal page');
+  if (before.some((r) => r.shown.length) || after.some((r) => r.shown.join() !== String(bands[0]))) found.push('the reveal page does not show the picks at the link\'s limit, and only after the tap');
+  const bad = runSanta(js, { bands, hash: `#${'A'.repeat(1001)}`, host });
+  check(bad, 'the reveal page');
+  if (bad.shown.length || !bad.text.includes('This link looks incomplete.')) found.push('the reveal page does not turn away a bad link');
+  return [...new Set(found)];
+}
+
 // Audits the rendered files (dist-relative path -> content) against Amazon's rules and our own: no "$" and
 // a digit in a card (server-drawn, script-drawn or added by CSS), no Amazon image, no em or en dash, no emoji,
 // only tagged amazon.com/dp links, nothing loaded from or sent to another host, and both disclosures on every
@@ -780,9 +895,10 @@ export function auditFiles(files, config, images = null, commons = null) {
     if (!/\.(html|css|js|json|xml)$/.test(rel)) continue;
     const s = String(content);
     const bad = (msg) => errors.push(`${rel}: ${msg}`);
-    // The file with its allowed photos taken out (blanked to the same length in a page), for the host and price checks.
+    // The file with its allowed photos' src and srcset values taken out (blanked to the same length in a page), for the
+    // host and price checks; the rest of each photo's tag stays in.
     const photos = images && rel.endsWith('.html') ? photoSpans(s, images) : [];
-    let plain = photos.reduce((x, [a, b]) => x.slice(0, a) + ' '.repeat(b - a) + x.slice(b), s);
+    let plain = photos.flatMap(([, , values]) => values).reduce((x, [a, b]) => x.slice(0, a) + ' '.repeat(b - a) + x.slice(b), s);
     if (images && rel.endsWith('.json')) {
       try {
         const data = JSON.parse(s);
@@ -916,6 +1032,9 @@ export function auditFiles(files, config, images = null, commons = null) {
   }
   if (files['assets/picks.js'] && files['assets/picks.json']) {
     for (const e of auditScriptCards(String(files['assets/picks.js']), String(files['assets/picks.json']), tags, images, commons)) errors.push(`assets/picks.js: ${e}`);
+  }
+  if (files['assets/santa.js']) {
+    for (const e of auditSanta(String(files['assets/santa.js']), String(files['secret-santa/index.html'] || ''), own)) errors.push(`assets/santa.js: ${e}`);
   }
   return errors;
 }

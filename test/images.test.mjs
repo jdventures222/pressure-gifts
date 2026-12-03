@@ -3,10 +3,11 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import vm from 'node:vm';
 import { spawnSync } from 'node:child_process';
-import { fetchImages, writeAtomic } from '../tools/creators-images.mjs';
+import { fetchImages, writeAtomic, outsideRepo } from '../tools/creators-images.mjs';
 import { build, auditFiles, loadCatalog } from '../build.mjs';
 import { PHOTO_LINES_RE, HOSTED_LINES_RE, PHOTO_SIZES } from '../src/render.mjs';
 import { ROOT, FIXTURES, CONFIG_PATH, tmpDir, walk, buildFixtures } from './helpers.mjs';
@@ -183,6 +184,82 @@ test('fetcher: the file is written whole, by a rename', () => {
   writeAtomic(out, { a: 2 });
   assert.deepEqual(JSON.parse(fs.readFileSync(out, 'utf8')), { a: 2 });
   assert.deepEqual(fs.readdirSync(dir).filter((f) => f.startsWith('atomic')), ['atomic.json']);
+});
+
+test('fetcher: the temp file must be new, so a link planted at its name is not followed', () => {
+  const out = path.join(dir, 'planted.json');
+  const target = path.join(dir, 'planted-target.txt');
+  fs.writeFileSync(target, 'keep');
+  fs.symlinkSync(target, `${out}.${process.pid}.tmp`);
+  assert.throws(() => writeAtomic(out, { a: 1 }), { code: 'EEXIST' });
+  assert.equal(fs.readFileSync(target, 'utf8'), 'keep');
+  assert.ok(!fs.existsSync(out));
+});
+
+test('fetcher: a 307 or 308 is refused, so neither the secret nor the token reaches its target', async () => {
+  const hits = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      hits.push({ url: req.url, body, auth: req.headers.authorization ?? '' });
+      if (req.url === '/token') res.writeHead(200, { 'content-type': 'application/json' }).end(JSON.stringify({ access_token: TOKEN, token_type: 'bearer', expires_in: 3600 }));
+      else if (req.url === '/sink') res.writeHead(200, { 'content-type': 'application/json' }).end('{}');
+      else res.writeHead(Number(req.url.slice(1)), { location: '/sink' }).end();
+    });
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const sunk = () => hits.filter((h) => h.url === '/sink');
+  try {
+    // The control: fetch's default follows a 307 and sends the body again.
+    await globalThis.fetch(`${base}/307`, { method: 'POST', body: SECRET });
+    assert.deepEqual(sunk().map((h) => h.body), [SECRET]);
+    hits.length = 0;
+    for (const code of [307, 308]) {
+      const go = (token, items) => fetchImages({
+        asins: asinsN(12), clientId: 'client-id', clientSecret: SECRET, partnerTag: TAG,
+        fetch: (url, init) => globalThis.fetch(`${base}${url === TOKEN_URL ? token : items}`, init), now: Date.now, sleep: async () => {},
+      }).then(() => null, (e) => e);
+      let err = await go(`/${code}`, '/sink');
+      assert.match(err?.message ?? '', /^token request: network error/);
+      err = await go('/token', `/${code}`);
+      assert.match(err?.message ?? '', /^getItems batch 1 of 2: network error/);
+      assert.ok(!err.message.includes(SECRET) && !err.message.includes(TOKEN));
+      assert.deepEqual(hits.map((h) => h.url), [`/${code}`, '/token', `/${code}`]);
+      assert.deepEqual(sunk(), []);
+      hits.length = 0;
+    }
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
+test('fetcher command: the repo guard reads where the disk puts the file', () => {
+  const inside = (f) => assert.equal(outsideRepo(f), false, `inside: ${f}`);
+  const outside = (f) => assert.equal(outsideRepo(f), true, `outside: ${f}`);
+  outside(path.join(dir, 'guard', 'a', 'b', 'images.json'));
+  outside(path.join(ROOT, '..', 'images.json'));
+  inside(ROOT);
+  inside(path.join(ROOT, 'images.json'));
+  inside(path.join(ROOT, '..images.json'));
+  inside(path.join(ROOT, 'dist', 'new', 'images.json'));
+  inside(path.join(ROOT.toUpperCase(), 'dist', 'images.json'));
+  const links = path.join(dir, 'guard-links');
+  fs.mkdirSync(links);
+  fs.symlinkSync(ROOT, path.join(links, 'repo'));
+  fs.symlinkSync(path.join(ROOT, 'no-such-folder'), path.join(links, 'dangling'));
+  inside(path.join(links, 'repo', 'images.json'));
+  inside(path.join(links, 'repo', 'dist', 'new', 'images.json'));
+  inside(path.join(links, 'dangling', 'images.json'));
+  const tool = path.join(ROOT, 'tools', 'creators-images.mjs');
+  const r = spawnSync(process.execPath, [tool, '--catalog', FIXTURES, '--out', path.join(links, 'repo', 'images.json')], {
+    encoding: 'utf8', env: { PATH: process.env.PATH, CREATORS_CLIENT_ID: 'x', CREATORS_CLIENT_SECRET: SECRET },
+  });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /is inside the repo/);
+  assert.ok(!fs.existsSync(path.join(ROOT, 'images.json')));
 });
 
 // The build
@@ -370,6 +447,14 @@ test('the audit allows a photo only as its card\'s own <img> from the file, and 
   caught(page((s) => s.replace(tag, tag.replace(p.medium.url, amz('notinthefile')))), /loads https:\/\/m\.media-amazon\.com\/images\/I\/notinthefile\.jpg from another host/);
   caught(page((s) => s.replace(tag, tag.replace(`${p.large.url} 500w`, `${amz('notinthefile')} 500w`))), host);
   caught(page((s) => s.replace(tag, tag.replace(p.medium.url, p.medium.url.replace('.jpg', '&#46;jpg')))), /has an Amazon <img>/);
+  // The photo's other attributes still count toward its card's price check.
+  for (const attr of ['alt="Only $5"', 'title="$19.99"', 'data-p="&#36;5"']) {
+    caught(page((s) => s.replace(tag, tag.replace('alt=""', attr))), /a card shows "\$" and a digit/);
+  }
+  // The srcset must be the one the page writes, byte for byte: a browser decodes the entity into a third URL.
+  const sneak = (s) => s.replace(tag, tag.replace(`${p.medium.url} 160w, `, `${p.medium.url} 160w&#44;https://evil.example/x.jpg 2w, `));
+  caught(page(sneak), /has an Amazon <img>/);
+  caught(page(sneak), /loads https:\/\/evil\.example\/x\.jpg from another host/);
   caught(page((s) => s.replace(new RegExp(`(<li class="card" data-asin="${other}"[^>]*>)<div class="art [^"]+" aria-hidden="true"><span class="disc">`), `$1<div class="art photo" aria-hidden="true">${tag}<span class="disc">`)), host);
   caught(page((s) => s.replace('</footer>', `${tag}</footer>`)), /has an Amazon <img>/);
   caught(page((s) => s.replace('</main>', `<script>const u = '${p.medium.url}';</script></main>`)), host);

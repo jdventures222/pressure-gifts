@@ -103,15 +103,15 @@ test('no em dash or en dash in any generated file', () => {
   for (const f of files) assert.doesNotMatch(read(f), /[\u2013\u2014]/, f);
 });
 
-test('every page is under 100 KB, and every page but 404 and search has a canonical URL on baseUrl', () => {
+test('every page is under 100 KB, and every page but 404, search and the Secret Santa reveal has a canonical URL on baseUrl', () => {
   const { baseUrl } = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
   for (const { f, s } of pages) {
     assert.ok(Buffer.byteLength(s) < 100 * 1024, `${f} is ${Buffer.byteLength(s)} bytes`);
-    if (f === '404.html' || f.startsWith('search/')) assert.match(s, /<meta name="robots" content="noindex">/, f);
+    if (f === '404.html' || f.startsWith('search/') || f.startsWith('secret-santa/reveal/')) assert.match(s, /<meta name="robots" content="noindex">/, f);
     else assert.ok(s.includes(`<link rel="canonical" href="${baseUrl}/${f.replace(/index\.html$/, '')}">`), `${f}: canonical`);
   }
   const sitemap = read('sitemap.xml');
-  assert.equal((sitemap.match(/<loc>/g) || []).length, pages.length - 2);
+  assert.equal((sitemap.match(/<loc>/g) || []).length, pages.length - 3);
   assert.ok(read('robots.txt').includes(`Sitemap: ${baseUrl}/sitemap.xml`));
   assert.equal(read('CNAME'), new URL(baseUrl).host);
   assert.equal(read('.nojekyll'), '');

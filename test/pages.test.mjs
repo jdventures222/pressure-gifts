@@ -194,7 +194,7 @@ test('gift-exchange pages carry the organizer line; each budget page has one hid
 });
 
 // A fake DOM just big enough for the copy-link part of src/ui.js: one share row with its button and status.
-async function runUi(navigator) {
+async function runUi(navigator, dataset = {}) {
   class Element {
     constructor(className) {
       Object.assign(this, { className, children: [], attrs: {}, dataset: {}, textContent: '', hidden: false, parentElement: null, focused: false, selected: false });
@@ -209,7 +209,7 @@ async function runUi(navigator) {
   const row = new Element('share');
   const button = new Element('btn btn-outline copy-link');
   const status = new Element('copy-status');
-  Object.assign(button, { hidden: true, dataset: { url: `${baseUrl}/gift-exchange/under-25/` } });
+  Object.assign(button, { hidden: true, dataset: { url: `${baseUrl}/gift-exchange/under-25/`, ...dataset } });
   row.append(button, status);
   const on = {};
   vm.runInNewContext(read('assets/ui.js'), {
@@ -232,6 +232,9 @@ test('copy-link: shows page buttons, copies data-url, and falls back to one sele
   assert.deepEqual(copied, [`${baseUrl}/gift-exchange/under-25/`]);
   assert.equal(ok.status.textContent, 'Link copied. Paste it in your group chat or email.');
   assert.equal(ok.row.children.length, 2);
+  const own = await runUi({ clipboard: { writeText: async () => {} } }, { copied: 'Link copied. Send it only to Avery.' });
+  await own.click();
+  assert.equal(own.status.textContent, 'Link copied. Send it only to Avery.');
 
   for (const navigator of [{ clipboard: { writeText: async () => { throw new Error('NotAllowedError'); } } }, {}]) {
     const no = await runUi(navigator);

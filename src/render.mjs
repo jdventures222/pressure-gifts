@@ -227,6 +227,8 @@ export function renderSite(site, rows, images = null, commons = null) {
   const pickSrc = fs.readFileSync(new URL('./picks.js', import.meta.url), 'utf8');
   const pickJs = [[images, PHOTO_LINES_RE], [credited.length, HOSTED_LINES_RE]].reduce((js, [keep, re]) => (keep ? js : js.replace(re, '')), pickSrc);
   const uiJs = fs.readFileSync(new URL('./ui.js', import.meta.url), 'utf8');
+  const santaJs = fs.readFileSync(new URL('./santa.js', import.meta.url), 'utf8');
+  const santa = lanes.includes('gift-exchange'); // the Secret Santa draw rides on the gift-exchange bands
   const siteJs = channelJs(site.tags);
   const picksJson = JSON.stringify({
     tag,
@@ -243,6 +245,7 @@ export function renderSite(site, rows, images = null, commons = null) {
     ui: `/assets/ui.js?v=${hash(uiJs)}`,
     picks: `/assets/picks.js?v=${hash(pickJs)}`,
     json: `/assets/picks.json?v=${hash(picksJson)}`,
+    santa: `/assets/santa.js?v=${hash(santaJs)}`,
   };
   const picksScript = `\n<script src="${asset.picks}" defer></script>`;
   const list = (items, cls = '') => `<ul class="picks${cls ? ` ${cls}` : ''}">${items.map((it) => card(it, tag, { photo: photoOf(it) })).join('')}</ul>`;
@@ -272,8 +275,9 @@ export function renderSite(site, rows, images = null, commons = null) {
     return `<div class="filters" role="group" aria-label="Filter picks"><span class="f-label">${l === 'toys' ? 'Ages' : 'For'}:</span>` +
       `${pill(['All', '', items.length], true)}${shown.map((o) => pill(o, false)).join('')}<p class="vh" role="status"></p></div>`;
   };
+  const santaLink = `<p class="links"><a href="/secret-santa/">Drawing names? Use our free Secret Santa draw${icon('arrow')}</a></p>`;
   const shareRow = (path) => '<div class="share"><p>Running the exchange? Send everyone this page so the whole group shops the same limit.</p>' +
-    `<button type="button" class="btn btn-outline copy-link" data-url="${esc(site.baseUrl + path)}" hidden>Copy the link</button><span class="copy-status" role="status"></span></div>`;
+    `<button type="button" class="btn btn-outline copy-link" data-url="${esc(site.baseUrl + path)}" hidden>Copy the link</button><span class="copy-status" role="status"></span></div>${santaLink}`;
   const searchBlock = `<form class="search" role="search" action="/search/" method="get"><label class="vh" for="q">Gift name</label>${icon('search')}` +
     `<input id="q" name="q" type="search" minlength="3" required autocomplete="off" placeholder="Try a mug, a puzzle or a knife" data-src="${asset.json}"></form>` +
     '<p id="search-status" class="helper" role="status"></p><ul class="picks" id="results"></ul>';
@@ -281,7 +285,7 @@ export function renderSite(site, rows, images = null, commons = null) {
 
   const files = {};
   const indexed = [];
-  function page(path, { title, desc, body, nav = null, noindex = false, allGlyphs = false, scripts = '' }) {
+  function page(path, { title, desc, body, nav = null, noindex = false, allGlyphs = false, scripts = '', meta = '' }) {
     const url = site.baseUrl + path;
     const full = path === '/' ? title : `${title} | ${site.name}`;
     const og = LANE_ORDER.find((l) => path.startsWith(`/${l}/`)) || 'home';
@@ -296,7 +300,7 @@ export function renderSite(site, rows, images = null, commons = null) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(full)}</title>
+${meta}<title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
 ${path === '/' && site.pinterestDomainVerify ? `<meta name="p:domain_verify" content="${esc(site.pinterestDomainVerify)}">
 ` : ''}${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">`}
@@ -331,7 +335,7 @@ ${brand}
 ${body}${pin ? `\n<div class="wrap pin-save"><a href="${esc(pinHref)}" target="_blank" rel="noopener">Save to Pinterest<span class="vh">, opens in a new tab</span></a></div>` : ''}
 </main>
 <footer class="site"><div class="wrap">
-<div class="f-top">${brand}<ul class="f-links">${lanes.map((l) => `<li><a href="/${l}/">${LANES[l].name}</a></li>`).join('')}<li><a href="/finder/">Gift finder</a></li><li><a href="/search/">Search</a></li><li><a href="/about/">About</a></li></ul></div>
+<div class="f-top">${brand}<ul class="f-links">${lanes.map((l) => `<li><a href="/${l}/">${LANES[l].name}</a></li>`).join('')}<li><a href="/finder/">Gift finder</a></li>${santa ? '<li><a href="/secret-santa/">Secret Santa draw</a></li>' : ''}<li><a href="/search/">Search</a></li><li><a href="/about/">About</a></li></ul></div>
 <p>${FOOTER_LINE}</p>
 <p>Amazon sets every price and it can change, so check the listing before you buy.</p>
 <p class="f-small">&copy; ${year} ${esc(site.name)}</p>
@@ -394,7 +398,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
     page(`/${l}/`, {
       title: info.h1, desc: info.desc, nav: l,
       body: head({ c: crumbs([['/', 'Home']], info.name, site.baseUrl, `/${l}/`), h1: info.h1, lede: info.intro, st: stats(items, l),
-        extra: l === 'gift-exchange' ? '<p class="share-note">Running the exchange? Pick the limit below, then send the group that page.</p>' : '' }) +
+        extra: l === 'gift-exchange' ? `<p class="share-note">Running the exchange? Pick the limit below, then send the group that page.</p>${santaLink}` : '' }) +
         zone('', `<section class="bud" aria-labelledby="h-budgets"><h2 id="h-budgets" class="sec-title">Pick a budget</h2>${tiles(l, bands)}` +
           `${l === 'toys' ? `<p class="row-label">By age</p>${ageRow(toyAges, (a) => `/toys/age-${a}/`)}` : ''}` +
           `<p class="links"><a href="/${l}/best/">${bestTitle}${icon('arrow')}</a></p></section>`) +
@@ -476,6 +480,37 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 <noscript><p>The finder needs JavaScript. You can browse by budget instead.</p>${browse}</noscript>`),
   });
 
+  if (santa) {
+    // The draw and its reveal page. The bands come from the catalog; the reveal page holds six picks for each band,
+    // hidden, and shows the link's band after the tap, so it asks no server for anything that carries a name.
+    const bands = byBand(byLane.get('gift-exchange'));
+    const santaScript = `\n<script src="${asset.santa}" defer></script>`;
+    const bandList = [...bands.keys()].join(' ');
+    const santaMeta = '<meta name="format-detection" content="telephone=no">\n';
+    page('/secret-santa/', {
+      title: 'Secret Santa name draw with private links', nav: 'gift-exchange', scripts: santaScript, meta: santaMeta,
+      desc: 'A free Secret Santa name draw. Type the names, pick the spending limit, and send each person a private link to their match and gift ideas at that limit.',
+      body: head({ c: crumbs([['/', 'Home'], ['/gift-exchange/', 'Gift exchange']], 'Secret Santa draw', site.baseUrl, '/secret-santa/'), h1: 'Draw names for Secret Santa',
+        lede: 'Type the names and the limit. Each person gets a private link that shows only their match and gift ideas at the limit, so nobody has to post a thing. Names stay inside the links, and our site never receives or stores them.' }) +
+        zone('alt', `<div id="santa" class="santa" data-bands="${bandList}"><form id="santa-form" novalidate>
+<label for="santa-names">Names, one per line</label><p class="helper" id="santa-names-help">3 to 40 people. Each name has to be different, so add a last initial for two people with the same name.</p>
+<textarea id="santa-names" rows="8" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Avery&#10;Jordan&#10;Sam" aria-describedby="santa-names-help santa-names-err"></textarea><p class="field-err" id="santa-names-err"></p>
+<label for="santa-limit">Spending limit</label><select id="santa-limit" aria-describedby="santa-limit-err"><option value="">Pick a limit</option>${[...bands.keys()].map((b) => `<option value="${b}">$${b}</option>`).join('')}</select><p class="field-err" id="santa-limit-err"></p>
+<button type="submit" id="santa-draw" class="btn btn-primary">Draw names</button></form><div id="santa-out" class="santa-out"></div></div>
+<noscript><p>The draw needs JavaScript. Nothing typed here leaves this page.</p></noscript>`),
+    });
+    page('/secret-santa/reveal/', {
+      title: 'Your Secret Santa match', nav: 'gift-exchange', noindex: true, scripts: santaScript, meta: santaMeta,
+      desc: 'See who you drew for Secret Santa, and gift ideas at your group\'s limit.',
+      body: head({ h1: 'Your Secret Santa match', lede: 'Your organizer drew the names here. This link is for you alone. Our site never receives or stores the names in it.' }) +
+        zone('alt', `<div id="reveal" class="santa" data-bands="${bandList}"><p class="status">Opening your link.</p></div>
+<noscript><p>This page needs JavaScript to show your match.</p></noscript>`) +
+        [...bands].map(([b, its]) => `<div class="zone" id="santa-b${b}" hidden><div class="wrap"><section aria-labelledby="h-${b}"><div class="sec-head"><div><h2 id="h-${b}">Gift ideas ${band(b).toLowerCase()}</h2>` +
+          `<p>${esc(LANES['gift-exchange'].tiles[b] || '')}</p></div><a class="more-link" href="/gift-exchange/under-${b}/">See all ${plural(its.length, 'pick')} ${band(b).toLowerCase()}${icon('arrow')}</a></div>` +
+          `${list(its.slice(0, 6), 'fit3')}<p class="links"><a href="/secret-santa/">Start your own draw${icon('arrow')}</a></p></section></div></div>`).join('\n'),
+    });
+  }
+
   page('/search/', {
     title: 'Search gifts by name', noindex: true, allGlyphs: true, scripts: picksScript,
     desc: 'Search every pick on the site by name.',
@@ -536,6 +571,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
   files['assets/ui.js'] = uiJs;
   files['assets/picks.js'] = pickJs;
   files['assets/picks.json'] = picksJson;
+  if (santa) files['assets/santa.js'] = santaJs;
   for (const f of fs.readdirSync(FONT_DIR)) if (/\.(woff2|txt)$/.test(f)) files[`fonts/${f}`] = fs.readFileSync(new URL(f, FONT_DIR));
   for (const f of fs.readdirSync(ICON_DIR)) if (/\.(svg|png)$/.test(f)) files[f] = fs.readFileSync(new URL(f, ICON_DIR));
   for (const r of credited) files[ownOf(r).src.slice(1)] = ownOf(r).bytes;

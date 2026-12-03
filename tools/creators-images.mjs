@@ -20,10 +20,11 @@ const BACKOFF_MS = [2000, 4000, 8000]; // the wait before each retry after a 429
 const EARLY_MS = 5 * 60 * 1000; // a token this close to its expiry is replaced
 
 // Errors name the step and the HTTP status only: a response body, or a parse error quoting one, can echo the secret
-// or the token.
+// or the token. A redirect is an error, since fetch would send the body, secret included, again to a 307 or 308's
+// target.
 async function post(fetch, url, headers, body, what) {
   try {
-    return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    return await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body), redirect: 'error' });
   } catch (e) {
     const code = e?.cause?.code;
     throw new Error(`${what}: network error${typeof code === 'string' && /^[A-Z_]+$/.test(code) ? ` (${code})` : ''}`);
@@ -94,11 +95,36 @@ export async function fetchImages({ asins, clientId, clientSecret, partnerTag, f
   return { file: { fetched_at: fetchedAt, partnerTag, items, missing: asins.filter((a) => !Object.hasOwn(items, a)) }, dropped };
 }
 
-// A reader never sees half a file: write beside it, then rename over it.
+// A reader never sees half a file: write beside it, then rename over it. The temp file must be new, so a link
+// planted at its name is never followed.
 export function writeAtomic(file, data) {
   const tmp = `${file}.${process.pid}.tmp`;
-  fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`);
+  fs.writeFileSync(tmp, `${JSON.stringify(data, null, 2)}\n`, { flag: 'wx' });
   fs.renameSync(tmp, file);
+}
+
+// Whether file lands outside the repo, read where the disk puts it: the nearest folder on its path that exists is
+// resolved through links, and case is ignored, as on macOS's disks. Anything unreadable counts as inside.
+export function outsideRepo(file, root = ROOT) {
+  try {
+    const rest = [];
+    let dir = path.resolve(file);
+    for (;;) {
+      try {
+        fs.lstatSync(dir);
+        break;
+      } catch (e) {
+        if (e.code !== 'ENOENT' || path.dirname(dir) === dir) throw e;
+        rest.unshift(path.basename(dir));
+        dir = path.dirname(dir);
+      }
+    }
+    const real = path.join(fs.realpathSync(dir), ...rest).toLowerCase();
+    const rel = path.relative(fs.realpathSync(root).toLowerCase(), real);
+    return rel === '..' || rel.startsWith(`..${path.sep}`);
+  } catch {
+    return false;
+  }
 }
 
 async function main() {
@@ -106,7 +132,7 @@ async function main() {
   const { values } = parseArgs({ options: { catalog: { type: 'string', default: path.join(ROOT, 'catalog') }, out: { type: 'string' } } });
   if (!values.out) fail('Usage: node tools/creators-images.mjs --catalog <dir> --out <file outside the repo>');
   const out = path.resolve(values.out);
-  if (!path.relative(ROOT, out).startsWith('..')) fail(`--out ${out} is inside the repo; image links may be kept for 24 hours only, so write it outside`);
+  if (!outsideRepo(out)) fail(`--out ${out} is inside the repo; image links may be kept for 24 hours only, so write it outside`);
   const { CREATORS_CLIENT_ID: clientId, CREATORS_CLIENT_SECRET: clientSecret } = process.env;
   if (!clientId || !clientSecret) fail('Set CREATORS_CLIENT_ID and CREATORS_CLIENT_SECRET in the environment.');
   const catalog = loadCatalog(path.resolve(values.catalog));

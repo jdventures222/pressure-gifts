@@ -52,7 +52,8 @@
     setInterval(tick, 1000);
   }
 
-  // Copy-link buttons (budget pages and finder results): copy data-url and say so in the status beside the button.
+  // Copy-link buttons (budget pages, finder results and the Secret Santa draw): copy data-url and say so in the status
+  // beside the button, in the button's data-copied words when it has them.
   // Where the clipboard is blocked, the link shows in a box to copy by hand. Page buttons start hidden for no-script.
   for (const b of document.querySelectorAll('.copy-link[hidden]')) b.hidden = false;
   document.addEventListener('click', (e) => {
@@ -74,7 +75,7 @@
     };
     status.textContent = '';
     if (!navigator.clipboard) return byHand();
-    navigator.clipboard.writeText(b.dataset.url).then(() => { status.textContent = 'Link copied. Paste it in your group chat or email.'; }, byHand);
+    navigator.clipboard.writeText(b.dataset.url).then(() => { status.textContent = b.dataset.copied || 'Link copied. Paste it in your group chat or email.'; }, byHand);
   });
 
   // Filter pills: "r:<recipient>" matches data-for, "a:<lo>-<hi>" overlaps data-ages. Without script every pick shows.
