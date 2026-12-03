@@ -32,11 +32,11 @@ export const LANES = {
     noun: 'Gift exchange ideas',
     finder: 'Secret Santa or a swap',
     h1: 'Gift exchange ideas by spending limit',
-    intro: 'For Secret Santa, white elephant and office swaps. Pick the limit your group agreed on.',
-    desc: 'Gift exchange and Secret Santa ideas sorted by spending limit, each linked to its Amazon page.',
+    intro: 'The limit is set and the whole group will see what you bring. Picks for Secret Santa, white elephant and office swaps, sorted by the limit your group agreed on.',
+    desc: 'Gift exchange and Secret Santa ideas sorted by spending limit, so you can stay at the limit and still bring a gift people want.',
     best: 'gift exchange',
     glyph: 'gift',
-    tiles: { 10: 'Stocking stuffers and office swaps', 15: 'Small gifts that still feel picked', 20: 'The everyday swap limit', 25: 'A step up for friends', 30: 'Room for something cozy', 50: 'Family exchanges and close friends' },
+    tiles: { 10: 'Stocking stuffers and office swaps', 15: 'Small gifts that still show intention', 20: 'The everyday swap limit', 25: 'A step up for friends', 30: 'Room for something cozy', 50: 'Family exchanges and close friends' },
     heads: ['Stay at the limit', 'Pick for anyone', 'Small and useful works at the office', 'White elephant', 'Check the delivery date'],
     guide: [
       'Start with the limit your group set. Coming in a little under is fine. Going over can leave others feeling they came up short.',
@@ -51,8 +51,8 @@ export const LANES = {
     noun: 'Toys',
     finder: 'A kid',
     h1: 'Toys by budget and age',
-    intro: 'Picks for babies up to age 12. Each one lists the ages it suits.',
-    desc: 'Toy gift ideas for babies up to age 12, sorted by budget and by age, each linked to its Amazon page.',
+    intro: 'A gift a kid will actually play with, and a parent will be glad to see. Picks for babies up to age 12, each with the ages it suits.',
+    desc: 'Toy gift ideas for babies up to age 12, sorted by budget and by age, so the gift fits both the kid and what you want to spend.',
     best: 'toy',
     glyph: 'build',
     tiles: { 10: 'Party favors and stocking stuffers', 25: 'Birthday party gifts', 50: 'The big gift from you', 100: 'The main event' },
@@ -70,8 +70,8 @@ export const LANES = {
     noun: 'Kitchen gifts',
     finder: 'Someone who cooks',
     h1: 'Kitchen gifts by budget',
-    intro: 'For people who like to cook, bake or make a good cup of coffee.',
-    desc: 'Kitchen gift ideas for people who like to cook, sorted by budget, each linked to its Amazon page.',
+    intro: 'Cooks already own the basics, which makes them hard to shop for. Picks for people who like to cook, bake or make a good cup of coffee.',
+    desc: 'Kitchen gift ideas sorted by budget, for the cook who seems to have everything.',
     best: 'kitchen',
     glyph: 'cook',
     tiles: { 25: 'Tools a cook uses every day', 50: 'Upgrades they would not buy themselves', 100: 'The serious kit' },
@@ -273,7 +273,7 @@ export function renderSite(site, rows, images = null, commons = null) {
     `<button type="button" class="btn btn-outline copy-link" data-url="${esc(site.baseUrl + path)}" hidden>Copy the link</button><span class="copy-status" role="status"></span></div>`;
   const searchBlock = `<form class="search" role="search" action="/search/" method="get"><label class="vh" for="q">Gift name</label>${icon('search')}` +
     `<input id="q" name="q" type="search" minlength="3" required autocomplete="off" placeholder="Try a mug, a puzzle or a knife" data-src="${asset.json}"></form>` +
-    '<p id="search-status" class="helper" role="status">Type at least 3 letters.</p><ul class="picks" id="results"></ul>';
+    '<p id="search-status" class="helper" role="status"></p><ul class="picks" id="results"></ul>';
   const browse = `<ul class="pill-links">${lanes.map((l) => `<li><a href="/${l}/">${LANES[l].name}</a></li>`).join('')}<li><a href="/finder/">Gift finder</a></li></ul>`;
 
   const files = {};
@@ -282,7 +282,7 @@ export function renderSite(site, rows, images = null, commons = null) {
     const url = site.baseUrl + path;
     const full = path === '/' ? title : `${title} | ${site.name}`;
     const og = LANE_ORDER.find((l) => path.startsWith(`/${l}/`)) || 'home';
-    const ogAlt = og === 'home' ? `${site.name}: find a good gift for the budget you have.` : `${site.name}: ${LANES[og].h1.toLowerCase()}.`;
+    const ogAlt = og === 'home' ? `${site.name}: gift pressure, handled.` : `${site.name}: ${LANES[og].h1.toLowerCase()}.`;
     const navHtml = navItems.map(([href, label, key]) =>
       `<li><a href="${href}"${key === nav ? ` aria-current="${href === path ? 'page' : 'true'}"` : ''}>${label}</a></li>`).join('');
     const html = `<!doctype html>
@@ -350,12 +350,12 @@ ${body}
     `<section class="banner" aria-labelledby="${id}">${icon('bow', 'deco')}<div class="banner-copy"><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${h2}</h2><p>${line}</p>${extra}</div>` +
     `<a class="btn btn-gold" href="${href}">${label}${icon('arrow')}</a></section>`;
   page('/', {
-    title: `${site.name}: gift ideas sorted by budget`, allGlyphs: true, scripts: picksScript,
-    desc: 'Gift ideas sorted by budget for gift exchanges, kids and home cooks, each linked to its Amazon page.',
+    title: `${site.name}: gift ideas by budget, without the pressure`, allGlyphs: true, scripts: picksScript,
+    desc: 'Gift ideas sorted by budget for gift exchanges, kids and home cooks: a short list for every limit that takes the pressure off picking.',
     body: `<div class="hero"><div class="wrap">
 <p class="pill-eb">${icon('bow')}Gift exchanges · Toys · Kitchen</p>
-<h1>Find a good gift for <span class="hl">the budget you have</span>.</h1>
-<p class="lede">Pick a price and see a short list of gifts worth giving. Every link goes straight to Amazon.</p>
+<h1>Gift pressure, <span class="hl">handled</span>.</h1>
+<p class="lede">The limit, the deadline, the hope that it lands. Pick a price and see a short list of gifts worth giving.</p>
 <p class="actions"><a class="btn btn-primary" href="#today-picks">${icon('spark')}Today's picks</a><a class="btn btn-outline" href="/finder/">Take the gift finder${icon('arrow')}</a></p>
 <div class="hero-art" aria-hidden="true">${['cranberry g1', 'gold g2', 'tile-teal g3'].map((c) => `<span class="gift tone-${c}">${icon('bow')}</span>`).join('')}</div>
 </div></div>
@@ -364,14 +364,14 @@ ${lanes.length > 1 ? `<div class="tabs" role="tablist" aria-label="Gift lanes">$
 ${lanes.map(lanePanel).join('\n')}</section></div></div>
 ${zone('alt', `<section class="today" id="today-picks" aria-labelledby="h-today"><div class="today-head"><div>
 <p class="pill-eb on-dark">${icon('spark')}Changes daily</p><h2 id="h-today">Today's picks</h2>
-<p class="lede">Six gifts from across the site, with a new set every day at midnight.</p></div>
+<p class="lede">No time to browse? Six gifts from across the site, with a new set every day at midnight.</p></div>
 <div class="countdown" aria-hidden="true"><span class="cd-l">New picks in</span><span class="cd">00</span><span class="cd">00</span><span class="cd">00</span></div><p class="vh" id="cd-text"></p></div>
 <ul class="picks" id="today">${pool.map((it, i) => card(it, tag, { hidden: i >= 6, photo: photoOf(it) })).join('')}</ul><script>${TODAY_JS}</script></section>`)}
 ${zone('white', `<section class="find find-home" aria-labelledby="h-search"><h2 id="h-search">Find a gift by name</h2>${searchBlock}</section>`)}
 ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, by lane and budget`,
-    'A top 10 for each lane, a quick answer for every budget and a short guide to choosing well.', `/${lanes[0]}/best/`, 'See the list',
+    'A top 10 for each lane, a quick answer for every budget and a short guide for when you need to get it right.', `/${lanes[0]}/best/`, 'See the list',
     lanes.length > 1 ? `<p class="also">Also: ${lanes.slice(1).map((l) => `<a href="/${l}/best/">${LANES[l].name}</a>`).join(' · ')}</p>` : '') +
-  banner('h-fb', 'Gift finder', 'Not sure what to get? Answer three questions.', 'Who it is for, your budget and what they like. You get up to six picks.', '/finder/', 'Start the finder'))}`,
+  banner('h-fb', 'Gift finder', 'Stuck on what to get? Answer three questions.', 'Who it is for, your budget and what they like. You get up to six picks.', '/finder/', 'Start the finder'))}`,
   });
 
   for (const l of lanes) {
@@ -402,7 +402,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
       desc: `Our top ${top.length} ${noun}, plus a short guide to choosing well.`,
       body: zone('best', `<div class="best-grid"><div class="best-main">${crumbs([['/', 'Home'], [`/${l}/`, info.name]], 'Best gifts', site.baseUrl, `/${l}/best/`)}
 <p class="eyebrow updated">Updated ${longDate(newest(items))}</p><h1>${bestTitle}</h1>
-<p class="lede">The ones we would reach for first, across every budget.</p>
+<p class="lede">The ones we would reach for first when the pressure is on, across every budget.</p>
 <p class="fine">${FOOTER_LINE} <a href="/about/">How we pick</a></p>
 <section class="callout" id="quick" aria-labelledby="h-quick"><h2 id="h-quick">Quick answer</h2><ul>${tops.map(([b, it]) => `<li><a href="${bandHref(b)}">${band(b)}</a>: ${esc(it.title)}</li>`).join('')}</ul></section>
 <section id="glance" aria-labelledby="h-glance"><h2 id="h-glance">At a glance</h2><div class="frame"><table class="glance"><thead><tr><th scope="col">Budget</th><th scope="col">Good for</th><th scope="col">Top pick</th><th scope="col">Picks</th></tr></thead><tbody>` +
@@ -464,7 +464,7 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
   page('/finder/', {
     title: 'Gift finder', nav: 'finder', allGlyphs: true, scripts: picksScript,
     desc: 'Answer three questions about who the gift is for and get up to six picks.',
-    body: head({ c: crumbs([['/', 'Home']], 'Gift finder', site.baseUrl, '/finder/'), h1: 'Gift finder', lede: 'Three questions, then up to six picks.' }) +
+    body: head({ c: crumbs([['/', 'Home']], 'Gift finder', site.baseUrl, '/finder/'), h1: 'Gift finder', lede: 'Stuck? Three questions, then up to six picks.' }) +
       zone('alt', `<div id="finder" class="finder" data-src="${asset.json}"><p class="status" role="status">Getting the picks ready.</p></div>
 <noscript><p>The finder needs JavaScript. You can browse by budget instead.</p>${browse}</noscript>`),
   });
@@ -480,8 +480,10 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
 
   page('/about/', {
     title: 'How we pick and how we earn',
-    desc: 'Who this site is for, how we choose each gift, how the budgets work and how the site earns money.',
+    desc: 'Why this site exists, who it is for, how we choose each gift, how the budgets work and how the site earns money.',
     body: head({ hero: true, c: crumbs([['/', 'Home']], 'About', site.baseUrl, '/about/'), h1: 'How we pick and how we earn' }) + zone('', `<div class="prose">
+<section aria-labelledby="h-why"><h2 id="h-why">Why we made this</h2>
+<p>Gifts come with pressure: a limit the group agreed on, a date that will not move, and the hope that it shows you thought about them. This site takes some of that off. Each budget gets a short list we chose ourselves, so you can pick with confidence and get back to everything else.</p></section>
 <section aria-labelledby="h-who"><h2 id="h-who">Who this site is for</h2>
 <p>${AUDIENCE_LINE}: parents, relatives, coworkers and anyone running a gift exchange. It is not meant for children under 13, and it has no accounts, games or sign-ups.</p></section>
 <section aria-labelledby="h-pick"><h2 id="h-pick">How we pick</h2>
