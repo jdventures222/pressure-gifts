@@ -221,7 +221,7 @@
       const q = input.value.trim().toLowerCase();
       if (q.length < 3) {
         out.replaceChildren();
-        status.textContent = 'Type at least 3 letters.';
+        status.textContent = '';
         return;
       }
       const terms = q.split(/\s+/);
