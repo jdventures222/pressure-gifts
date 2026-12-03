@@ -25,6 +25,9 @@ const DISPLAY_FONT = 'bricolage-grotesque-latin.woff2';
 const FONT_DIR = new URL('../static/fonts/', import.meta.url);
 const ICON_DIR = new URL('../static/icons/', import.meta.url); // copied to the site root
 const OG_DIR = new URL('../static/og/', import.meta.url); // 1200 x 630 share images, one per lane plus home (tools/share-image.html)
+const STATIC_DIR = new URL('../static/', import.meta.url); // its <32 hex>.txt IndexNow key file goes to the site root
+const PIN_DIR = new URL('../static/pins/', import.meta.url); // Pinterest pins: pins.json and one 1000 x 1500 PNG each (tools/pins/)
+const PINS = JSON.parse(fs.readFileSync(new URL('pins.json', PIN_DIR), 'utf8')).pins;
 
 export const LANES = {
   'gift-exchange': {
@@ -285,6 +288,9 @@ export function renderSite(site, rows, images = null, commons = null) {
     const ogAlt = og === 'home' ? `${site.name}: gift pressure, handled.` : `${site.name}: ${LANES[og].h1.toLowerCase()}.`;
     const navHtml = navItems.map(([href, label, key]) =>
       `<li><a href="${href}"${key === nav ? ` aria-current="${href === path ? 'page' : 'true'}"` : ''}>${label}</a></li>`).join('');
+    const pin = PINS.find((p) => new URL(p.link).pathname === path);
+    // Pinterest's own save page, as a plain link: no Pinterest script runs on our pages.
+    const pinHref = pin && `https://www.pinterest.com/pin/create/button/?url=${encodeURIComponent(pin.link)}&media=${encodeURIComponent(`${site.baseUrl}/pins/${pin.id}.png`)}&description=${encodeURIComponent(pin.description)}`;
     const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -292,7 +298,8 @@ export function renderSite(site, rows, images = null, commons = null) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(desc)}">
-${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">`}
+${path === '/' && site.pinterestDomainVerify ? `<meta name="p:domain_verify" content="${esc(site.pinterestDomainVerify)}">
+` : ''}${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">\n<meta property="og:url" content="${esc(url)}">`}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(full)}">
@@ -321,7 +328,7 @@ ${brand}
 <a class="cta-pill" href="/#today-picks">${icon('spark')}Today's picks</a>
 </div></header>
 <main id="main">
-${body}
+${body}${pin ? `\n<div class="wrap pin-save"><a href="${esc(pinHref)}" target="_blank" rel="noopener">Save to Pinterest<span class="vh">, opens in a new tab</span></a></div>` : ''}
 </main>
 <footer class="site"><div class="wrap">
 <div class="f-top">${brand}<ul class="f-links">${lanes.map((l) => `<li><a href="/${l}/">${LANES[l].name}</a></li>`).join('')}<li><a href="/finder/">Gift finder</a></li><li><a href="/search/">Search</a></li><li><a href="/about/">About</a></li></ul></div>
@@ -533,6 +540,8 @@ ${zone('banners', banner('h-list', 'The full list', `The best gifts of ${year}, 
   for (const f of fs.readdirSync(ICON_DIR)) if (/\.(svg|png)$/.test(f)) files[f] = fs.readFileSync(new URL(f, ICON_DIR));
   for (const r of credited) files[ownOf(r).src.slice(1)] = ownOf(r).bytes;
   for (const f of fs.readdirSync(OG_DIR)) if (/\.png$/.test(f)) files[`og/${f}`] = fs.readFileSync(new URL(f, OG_DIR));
+  for (const f of fs.readdirSync(PIN_DIR)) if (/^[a-z0-9-]+\.png$|^pins\.json$/.test(f)) files[`pins/${f}`] = fs.readFileSync(new URL(f, PIN_DIR));
+  for (const f of fs.readdirSync(STATIC_DIR)) if (/^[0-9a-f]{32}\.txt$/.test(f)) files[f] = fs.readFileSync(new URL(f, STATIC_DIR));
   files['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexed.map((u) => `<url><loc>${esc(u)}</loc></url>`).join('\n')}\n</urlset>\n`;
   files['robots.txt'] = `User-agent: *\nAllow: /\n\nSitemap: ${site.baseUrl}/sitemap.xml\n`;
   files.CNAME = new URL(site.baseUrl).host;

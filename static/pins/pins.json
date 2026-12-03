@@ -1,0 +1,433 @@
+{
+  "start": "2026-12-04",
+  "boards": {
+    "Gift exchange ideas": "pinterest-gift-exchange",
+    "Toy gift ideas": "pinterest-toys",
+    "Kitchen gifts": "pinterest-kitchen"
+  },
+  "pins": [
+    {
+      "id": "gift-exchange-under-20",
+      "day": 0,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-20/?ch=pinterest",
+      "title": "Gift exchange ideas under $20 for office and friend swaps",
+      "description": "Gift exchange ideas under $20, the everyday swap limit for offices and friend groups. Games, food and drink and tech accessories, each with a short note on what it is and who it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Food and drink",
+        "Tech accessories"
+      ]
+    },
+    {
+      "id": "toys-under-25",
+      "day": 0,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/under-25/?ch=pinterest",
+      "title": "Toy gift ideas under $25 for birthday parties",
+      "description": "Toys under $25 for the birthday party gift pile. Games and puzzles, baby and toddler picks and arts and crafts, each marked with the ages it suits. Filter by age group to narrow the list. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "Baby and toddler",
+        "Arts and crafts"
+      ]
+    },
+    {
+      "id": "gift-exchange-under-25",
+      "day": 1,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-25/?ch=pinterest",
+      "title": "Gift exchange ideas under $25: a step up for friends",
+      "description": "Gift exchange ideas under $25 for friends, coworkers and family. Games, outdoor gifts and tech accessories, each with a short note on what it is and who it suits. Filter the list by who you are buying for. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Outdoors",
+        "Tech accessories"
+      ]
+    },
+    {
+      "id": "kitchen-under-50",
+      "day": 1,
+      "board": "Kitchen gifts",
+      "link": "https://gifts.pressure.bar/kitchen/under-50/?ch=pinterest",
+      "title": "Kitchen gift ideas under $50: upgrades they would not buy themselves",
+      "description": "Kitchen gifts under $50 for someone who cooks: the upgrades they would not buy themselves. Coffee and tea gifts, baking tools and cookbooks, each with a short note on what it is and how it gets used. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Coffee and tea",
+        "Baking",
+        "Cookbooks"
+      ]
+    },
+    {
+      "id": "gift-exchange-under-10",
+      "day": 2,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-10/?ch=pinterest",
+      "title": "Gift exchange ideas under $10: stocking stuffers and office swaps",
+      "description": "Gift exchange ideas under $10 for office swaps, stocking stuffers and small group exchanges. Self care, food and drink and games, each with a short note on what it is and who it suits. Running the exchange? Send the group this page so everyone shops the same limit. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Self care",
+        "Food and drink",
+        "Games"
+      ]
+    },
+    {
+      "id": "toys-under-50",
+      "day": 2,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/under-50/?ch=pinterest",
+      "title": "Toy gift ideas under $50: the big gift from you",
+      "description": "Toys under $50 for the big gift from you. STEM picks, pretend play and arts and crafts, each marked with the ages it suits. Filter by age group to narrow the list. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "STEM",
+        "Pretend play",
+        "Arts and crafts"
+      ]
+    },
+    {
+      "id": "finder",
+      "day": 3,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/finder/?ch=pinterest",
+      "title": "Not sure what to get? Answer three questions, get gift picks",
+      "description": "A gift finder for gift exchanges, toys and kitchen gifts. Answer three questions: who it is for, your budget and what they are into. You get up to six picks, each with a short note on what it is. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": []
+    },
+    {
+      "id": "kitchen-under-25",
+      "day": 3,
+      "board": "Kitchen gifts",
+      "link": "https://gifts.pressure.bar/kitchen/under-25/?ch=pinterest",
+      "title": "Kitchen gift ideas under $25: tools a cook uses every day",
+      "description": "Kitchen gifts under $25 for someone who cooks: tools they will reach for every day. Knives and tools, coffee and tea gifts and grilling picks, each with a short note on what it is and how it gets used. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Knives and tools",
+        "Coffee and tea",
+        "Grilling"
+      ]
+    },
+    {
+      "id": "gift-exchange-under-15",
+      "day": 4,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-15/?ch=pinterest",
+      "title": "Gift exchange ideas under $15: small gifts that still show intention",
+      "description": "Gift exchange ideas under $15 for coworkers, friends and family. Games, desk and office picks and outdoor gifts, each with a short note on what it is and who it suits. Filter the list by who you are buying for. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Desk and office",
+        "Outdoors"
+      ]
+    },
+    {
+      "id": "toys-under-10",
+      "day": 4,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/under-10/?ch=pinterest",
+      "title": "Toy gift ideas under $10: party favors and stocking stuffers",
+      "description": "Toys under $10 for party favors, stocking stuffers and small add-ons. Books, arts and crafts and STEM picks, each marked with the ages it suits. Filter by age group to narrow the list. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Books",
+        "Arts and crafts",
+        "STEM"
+      ]
+    },
+    {
+      "id": "gift-exchange-under-50",
+      "day": 5,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-50/?ch=pinterest",
+      "title": "Gift exchange ideas under $50 for family and close friends",
+      "description": "Gift exchange ideas under $50 for family exchanges and close friends. Games, tech accessories and outdoor gifts, each with a short note on what it is and who it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Tech accessories",
+        "Outdoors"
+      ]
+    },
+    {
+      "id": "kitchen-under-100",
+      "day": 5,
+      "board": "Kitchen gifts",
+      "link": "https://gifts.pressure.bar/kitchen/under-100/?ch=pinterest",
+      "title": "Kitchen gift ideas under $100: the serious kit",
+      "description": "Kitchen gifts under $100 for someone who cooks: the serious kit. Coffee and tea gifts, gadgets and baking tools, each with a short note on what it is and how it gets used. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Coffee and tea",
+        "Gadgets",
+        "Baking"
+      ]
+    },
+    {
+      "id": "gift-exchange-under-30",
+      "day": 6,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/under-30/?ch=pinterest",
+      "title": "Gift exchange ideas under $30: room for something cozy",
+      "description": "Gift exchange ideas under $30, with room for something cozy. Cozy picks, desk and office gifts and self care, each with a short note on what it is and who it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Cozy",
+        "Desk and office",
+        "Self care"
+      ]
+    },
+    {
+      "id": "toys-under-100",
+      "day": 6,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/under-100/?ch=pinterest",
+      "title": "Toy gift ideas under $100: the main event",
+      "description": "Toys under $100 for the main event gift. Building sets, STEM picks and games and puzzles, each marked with the ages it suits. Filter by age group to narrow the list. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Building",
+        "STEM",
+        "Games and puzzles"
+      ]
+    },
+    {
+      "id": "gift-exchange-best",
+      "day": 7,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/best/?ch=pinterest",
+      "title": "Gift exchange ideas we would reach for first, at every limit",
+      "description": "The gift exchange picks we would reach for first when the pressure is on: a quick answer for each spending limit, a table at a glance and a short guide to choosing well. Games, cozy picks and self care, each with a short note on what it is and who it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Cozy",
+        "Self care"
+      ]
+    },
+    {
+      "id": "kitchen-best",
+      "day": 7,
+      "board": "Kitchen gifts",
+      "link": "https://gifts.pressure.bar/kitchen/best/?ch=pinterest",
+      "title": "Kitchen gift ideas we would reach for first, at every budget",
+      "description": "The kitchen gifts we would reach for first when the pressure is on: a quick answer for each budget, a table at a glance and a short guide to choosing well. Coffee and tea gifts, cookware and grilling picks, each with a short note on what it is and how it gets used. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Coffee and tea",
+        "Cookware",
+        "Grilling"
+      ]
+    },
+    {
+      "id": "gift-exchange-hub",
+      "day": 8,
+      "board": "Gift exchange ideas",
+      "link": "https://gifts.pressure.bar/gift-exchange/?ch=pinterest",
+      "title": "Gift exchange ideas by spending limit, from under $10 to under $50",
+      "description": "Gift exchange and Secret Santa ideas sorted by spending limit, from under $10 to under $50. Pick the limit your group agreed on, then send everyone that page. Games, food and drink and self care, each with a short note on what it is and who it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games",
+        "Food and drink",
+        "Self care"
+      ]
+    },
+    {
+      "id": "toys-best",
+      "day": 8,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/best/?ch=pinterest",
+      "title": "Toy gift ideas we would reach for first, at every budget",
+      "description": "The toys we would reach for first when the pressure is on: a quick answer for each budget, a table at a glance and a short guide to choosing by age. Games and puzzles, arts and crafts and building sets, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "Arts and crafts",
+        "Building"
+      ]
+    },
+    {
+      "id": "kitchen-hub",
+      "day": 9,
+      "board": "Kitchen gifts",
+      "link": "https://gifts.pressure.bar/kitchen/?ch=pinterest",
+      "title": "Kitchen gift ideas by budget, for the cook who seems to have everything",
+      "description": "Kitchen gift ideas sorted by budget, from under $25 to under $100, for someone who likes to cook, bake or make a good cup of coffee. Knives and tools, baking gifts and coffee and tea, each with a short note on what it is and how it gets used. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Knives and tools",
+        "Baking",
+        "Coffee and tea"
+      ]
+    },
+    {
+      "id": "toys-hub",
+      "day": 9,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/?ch=pinterest",
+      "title": "Toy gift ideas by budget and age, for babies up to age 12",
+      "description": "Toy gift ideas for babies up to age 12, sorted by budget from under $10 to under $100 and by age. Arts and crafts, STEM picks and games and puzzles, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Arts and crafts",
+        "STEM",
+        "Games and puzzles"
+      ]
+    },
+    {
+      "id": "toys-age-0",
+      "day": 10,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-0/?ch=pinterest",
+      "title": "Toy gift ideas for babies, sorted by budget",
+      "description": "Gift ideas for babies, sorted by budget from under $25 to under $50. Baby and toddler picks, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Baby and toddler"
+      ]
+    },
+    {
+      "id": "toys-age-1",
+      "day": 10,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-1/?ch=pinterest",
+      "title": "Toy gift ideas for 1 year olds, sorted by budget",
+      "description": "Gift ideas for a 1 year old, sorted by budget from under $10 to under $50. Baby and toddler picks, books and building sets, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Baby and toddler",
+        "Books",
+        "Building"
+      ]
+    },
+    {
+      "id": "toys-age-2",
+      "day": 11,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-2/?ch=pinterest",
+      "title": "Toy gift ideas for 2 year olds, sorted by budget",
+      "description": "Gift ideas for a 2 year old, sorted by budget from under $10 to under $50. Baby and toddler picks, books and arts and crafts, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Baby and toddler",
+        "Books",
+        "Arts and crafts"
+      ]
+    },
+    {
+      "id": "toys-age-3",
+      "day": 11,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-3/?ch=pinterest",
+      "title": "Toy gift ideas for 3 year olds, sorted by budget",
+      "description": "Gift ideas for a 3 year old, sorted by budget from under $10 to under $100. Pretend play, arts and crafts and baby and toddler picks, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Pretend play",
+        "Arts and crafts",
+        "Baby and toddler"
+      ]
+    },
+    {
+      "id": "toys-age-4",
+      "day": 12,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-4/?ch=pinterest",
+      "title": "Toy gift ideas for 4 year olds, sorted by budget",
+      "description": "Gift ideas for a 4 year old, sorted by budget from under $10 to under $100. Arts and crafts, building sets and pretend play, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Arts and crafts",
+        "Building",
+        "Pretend play"
+      ]
+    },
+    {
+      "id": "toys-age-5",
+      "day": 12,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-5/?ch=pinterest",
+      "title": "Toy gift ideas for 5 year olds, sorted by budget",
+      "description": "Gift ideas for a 5 year old, sorted by budget from under $10 to under $100. Arts and crafts, building sets and STEM picks, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Arts and crafts",
+        "Building",
+        "STEM"
+      ]
+    },
+    {
+      "id": "toys-age-6",
+      "day": 13,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-6/?ch=pinterest",
+      "title": "Toy gift ideas for 6 year olds, sorted by budget",
+      "description": "Gift ideas for a 6 year old, sorted by budget from under $10 to under $100. Arts and crafts, STEM picks and pretend play, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Arts and crafts",
+        "STEM",
+        "Pretend play"
+      ]
+    },
+    {
+      "id": "toys-age-7",
+      "day": 13,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-7/?ch=pinterest",
+      "title": "Toy gift ideas for 7 year olds, sorted by budget",
+      "description": "Gift ideas for a 7 year old, sorted by budget from under $10 to under $100. Arts and crafts, STEM picks and games and puzzles, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Arts and crafts",
+        "STEM",
+        "Games and puzzles"
+      ]
+    },
+    {
+      "id": "toys-age-8",
+      "day": 14,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-8/?ch=pinterest",
+      "title": "Toy gift ideas for 8 year olds, sorted by budget",
+      "description": "Gift ideas for an 8 year old, sorted by budget from under $10 to under $100. Games and puzzles, STEM picks and building sets, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "STEM",
+        "Building"
+      ]
+    },
+    {
+      "id": "toys-age-9",
+      "day": 14,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-9/?ch=pinterest",
+      "title": "Toy gift ideas for 9 year olds, sorted by budget",
+      "description": "Gift ideas for a 9 year old, sorted by budget from under $10 to under $100. Games and puzzles, STEM picks and building sets, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "STEM",
+        "Building"
+      ]
+    },
+    {
+      "id": "toys-age-10",
+      "day": 15,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-10/?ch=pinterest",
+      "title": "Toy gift ideas for 10 year olds, sorted by budget",
+      "description": "Gift ideas for a 10 year old, sorted by budget from under $10 to under $100. Games and puzzles, STEM picks and building sets, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "STEM",
+        "Building"
+      ]
+    },
+    {
+      "id": "toys-age-11",
+      "day": 15,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-11/?ch=pinterest",
+      "title": "Toy gift ideas for 11 year olds, sorted by budget",
+      "description": "Gift ideas for an 11 year old, sorted by budget from under $10 to under $100. Games and puzzles, building sets and STEM picks, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "Building",
+        "STEM"
+      ]
+    },
+    {
+      "id": "toys-age-12",
+      "day": 16,
+      "board": "Toy gift ideas",
+      "link": "https://gifts.pressure.bar/toys/age-12/?ch=pinterest",
+      "title": "Toy gift ideas for 12 year olds, sorted by budget",
+      "description": "Gift ideas for a 12 year old, sorted by budget from under $10 to under $100. Games and puzzles, building sets and STEM picks, each marked with the ages it suits. Every pick links to its Amazon listing, where Amazon sets the price. #affiliate As an Amazon Associate we earn from qualifying purchases.",
+      "groups": [
+        "Games and puzzles",
+        "Building",
+        "STEM"
+      ]
+    }
+  ]
+}

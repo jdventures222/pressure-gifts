@@ -1,6 +1,7 @@
 {
   "name": "Pressure Gifts",
   "baseUrl": "https://gifts.pressure.bar",
+  "pinterestDomainVerify": "2ec2bca85e229064ddd409454bf2b77b",
   "tags": {
     "default": "pressuregifts-20",
     "x": "pressuregiftsx-20",

@@ -6,7 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import { loadCatalog, LANE_BUDGETS, auditFiles } from '../build.mjs';
 import { TODAY_JS, FOOTER_LINE, AUDIENCE_LINE, STRIP_LINE, TONES } from '../src/render.mjs';
-import { FIXTURES, CONFIG_PATH, buildFixtures, walk, writeConfig, tmpDir } from './helpers.mjs';
+import { ROOT, FIXTURES, CONFIG_PATH, buildFixtures, walk, writeConfig, tmpDir } from './helpers.mjs';
 
 const TAGS = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8')).tags; // only our own tags, never a made-up one
 const cfgDir = tmpDir();
@@ -21,6 +21,8 @@ const pages = files.filter((f) => f.endsWith('.html')).map((f) => ({ f, s: read(
 const { rows } = loadCatalog(FIXTURES);
 const cardsOf = (s) => [...s.matchAll(/<li class="card" data-asin="([^"]+)"[\s\S]*?<\/li>/g)];
 const LINK = /^https:\/\/www\.amazon\.com\/dp\/(B0[0-9A-Z]{8}|[0-9]{9}[0-9X])\?tag=([^&"]+)$/;
+const PIN_OF = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, 'static', 'pins', 'pins.json'), 'utf8')).pins
+  .map((p) => [`${new URL(p.link).pathname.slice(1)}index.html`, p]));
 
 test('the fixture build succeeds and writes the expected pages', () => {
   assert.deepEqual(res.errors, []);
@@ -39,6 +41,13 @@ test('every outbound link is a plain amazon.com/dp link carrying a tag from conf
       const href = a.match(/\bhref="([^"]*)"/)?.[1] ?? '';
       if (href.startsWith('/') && !href.startsWith('//')) continue; // same site
       if (href.startsWith('#')) continue;
+      if (href.startsWith('https://www.pinterest.com/pin/create/button/?') && a === `<a href="${href}" target="_blank" rel="noopener">`) {
+        const q = new URL(href.replace(/&amp;/g, '&')).searchParams;
+        const pin = PIN_OF.get(f);
+        const { baseUrl } = JSON.parse(fs.readFileSync(CONFIG_PATH, 'utf8'));
+        assert.ok(pin && q.get('url') === pin.link && q.get('media') === `${baseUrl}/pins/${pin.id}.png`, `${f}: save link names another page or image: ${href}`);
+        continue;
+      }
       n++;
       const m = href.match(LINK);
       assert.ok(m, `${f}: outbound link ${href}`);

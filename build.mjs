@@ -166,6 +166,11 @@ export function validateConfig(config, { release = false } = {}) {
       config.baseUrl.replace(/\/$/, '') !== url.origin) {
     errors.push(`baseUrl ${JSON.stringify(config.baseUrl)} must be an https origin with no path, like https://gifts.example.com`);
   }
+  // Pinterest's domain claim code, put on the home page only; empty until the claim.
+  const pin = config.pinterestDomainVerify;
+  if (pin !== undefined && !(pin === '' || (typeof pin === 'string' && /^[0-9a-f]{32}$/.test(pin)))) {
+    errors.push('pinterestDomainVerify must be empty or the 32 hex characters Pinterest gives');
+  }
   const tags = config.tags;
   if (!tags || typeof tags !== 'object') return [...errors, 'tags must be an object'];
   for (const ch of ['default', 'x', 'reddit']) if (!Object.hasOwn(tags, ch)) errors.push(`tags.${ch} is missing`);
@@ -368,6 +373,16 @@ const isPhoto = (attrs, entry) => Boolean(entry) && attrs.src === entry.medium.u
 const entryFor = (images, asin) => (images && typeof asin === 'string' && Object.hasOwn(images, asin) ? images[asin] : null);
 // A card's hosted Commons photo: only where no fresh Amazon photo covers its ASIN.
 const ownFor = (images, commons, asin) => (entryFor(images, asin) ? null : entryFor(commons, asin));
+// The Save to Pinterest link: Pinterest's save page naming one of our pages and one of our pin images, nothing else.
+const PIN_SAVE_RE = /^https:\/\/www\.pinterest\.com\/pin\/create\/button\/\?url=([^&#]+)&media=([^&#]+)&description=([^&#]*)$/;
+const isPinSave = (href, own) => {
+  const m = href.match(PIN_SAVE_RE);
+  try {
+    const [u, media] = m ? [new URL(decodeURIComponent(m[1])), new URL(decodeURIComponent(m[2]))] : [];
+    return Boolean(m) && u.protocol === 'https:' && u.host === own && media.protocol === 'https:' && media.host === own &&
+      /^\/pins\/[a-z0-9-]+\.png$/.test(media.pathname) && !media.search && !media.hash;
+  } catch { return false; }
+};
 const isOwn = (attrs, e) => Boolean(e) && attrs.src === e.src && attrs.width === String(e.width) && attrs.height === String(e.height) && !Object.hasOwn(attrs, 'srcset');
 
 // The spans of a page's card photos (isPhoto, read from the raw attributes, inside a <li class="card">).
@@ -845,7 +860,11 @@ export function auditFiles(files, config, images = null, commons = null) {
       if (name === 'meta' && /refresh/i.test(at['http-equiv'] || '')) bad(`has a meta refresh: ${t}`);
       if (name === 'base') bad(`has a <base> tag: ${t}`);
       const href = at.href ?? at['xlink:href'];
-      if ((name === 'a' || name === 'area') && href !== undefined && foreign(href) && !(rel === CREDITS_PAGE && name === 'a' && creditUrls.has(href))) {
+      const pinSave = name === 'a' && href !== undefined && isPinSave(href, own);
+      if (pinSave && (at.rel !== 'noopener' || at.target !== '_blank' || cards.some(([a, b]) => a < m.index && m.index < b))) {
+        bad(`Save to Pinterest link lacks rel="noopener" target="_blank" or sits in a card: ${t}`);
+      }
+      if (!pinSave && (name === 'a' || name === 'area') && href !== undefined && foreign(href) && !(rel === CREDITS_PAGE && name === 'a' && creditUrls.has(href))) {
         buys++;
         const ok = href.match(BUY_RE);
         if (!ok || !tags.has(ok[1])) bad(`outbound link is not amazon.com/dp with a configured tag: ${href}`);
