@@ -317,6 +317,8 @@ html:not(.js) .filters { display: none; }
 .best-main h1 { max-width: 20ch; font-size: clamp(2.125rem, 3.2vw + 1rem, 3.5rem); line-height: 1.04; }
 .fine { margin-top: 1rem; color: var(--muted); font-size: .8125rem; }
 .fine a { padding-block: .875rem; }
+.pin-save { padding-block: .5rem 1.5rem; font-size: .875rem; font-weight: 600; }
+.pin-save a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); }
 .best-main > .callout { margin-top: 2rem; }
 .callout { padding: 1.25rem 1.5rem 1.375rem; border-left: 4px solid var(--gold); border-radius: 0 1rem 1rem 0; background: var(--gold-tint); }
 .callout h2, .best-main > .callout > h2 { margin: 0; font: 800 .75rem/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; }
