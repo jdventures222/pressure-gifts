@@ -350,9 +350,9 @@ html:not(.js) .filters { display: none; }
 }
 
 /* Finder (twist 6) */
-.finder { max-width: 56rem; min-height: 22rem; padding: clamp(1.5rem, 4vw, 2.75rem); border: 1px solid var(--line); border-radius: 1.75rem; background: #fff; box-shadow: var(--shadow); }
-.finder h2 { font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem); }
-.finder h2:focus { outline: none; }
+.finder, .santa { max-width: 56rem; min-height: 22rem; padding: clamp(1.5rem, 4vw, 2.75rem); border: 1px solid var(--line); border-radius: 1.75rem; background: #fff; box-shadow: var(--shadow); }
+.finder h2, .santa h2 { font-size: clamp(1.75rem, 2vw + 1rem, 2.5rem); }
+.finder h2:focus, .santa h2:focus { outline: none; }
 .f-step { display: flex; align-items: center; gap: .875rem; margin-bottom: 1rem; }
 .dots { display: flex; gap: .375rem; padding: 0; list-style: none; }
 .dots li { width: .625rem; height: .625rem; border-radius: 999px; background: var(--line); transition: width .2s ease-out, background-color .2s; }
@@ -366,6 +366,32 @@ html:not(.js) .filters { display: none; }
 .back { min-height: 44px; margin-top: 1.5rem; margin-left: -.375rem; padding: 0 .375rem; border: 0; background: none; color: var(--teal); font: 700 .9375rem/1 var(--sans); text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
 .finder > .picks { margin-top: 1.5rem; }
 .status { color: var(--muted); }
+
+/* Secret Santa draw */
+.santa { max-width: 44rem; min-height: 0; }
+.santa label { display: block; margin-top: 1.5rem; font-weight: 800; }
+.santa label:first-child { margin-top: 0; }
+.santa .helper { margin-top: .25rem; }
+.santa textarea, .santa select { display: block; width: 100%; margin-top: .625rem; padding: .75rem 1rem; border: 1.5px solid var(--line); border-radius: 1rem; background: #fff; color: var(--ink); font: 500 1.0625rem/1.5 var(--sans); }
+.santa select { width: auto; min-width: 12rem; min-height: 3.25rem; }
+.santa textarea:focus-visible, .santa select:focus-visible { border-color: var(--teal); }
+.santa [aria-invalid="true"] { border-color: var(--cranberry); }
+.field-err { margin-top: .5rem; color: var(--cranberry); font-weight: 700; }
+.field-err:empty, .santa-out:empty, .santa-warn:empty { display: none; }
+.santa-warn .field-err { display: block; }
+.santa-warn .btn { margin-top: .75rem; }
+.santa form .btn { margin-top: 1.75rem; }
+.santa-out { margin-top: 2rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.santa-note { margin-top: .75rem; color: var(--muted); }
+.santa-links { display: grid; gap: .75rem; margin-top: 1.25rem; padding: 0; list-style: none; }
+.santa-links li { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.santa-links .btn { max-width: 100%; min-height: 3rem; padding: .75rem 1.25rem; line-height: 1.25; text-align: left; overflow-wrap: anywhere; }
+.santa > p { margin-top: .75rem; }
+.santa > .btn { margin-top: 1.5rem; }
+.santa .santa-kicker { margin-top: 0; color: var(--muted); font-weight: 700; }
+.santa .santa-match { margin-top: .25rem; font-size: clamp(2.5rem, 5vw + 1rem, 4rem); overflow-wrap: anywhere; }
+/* Accent marks on a name never draw outside the element that shows it. */
+.santa .santa-match, .santa .santa-kicker, .santa h2, .santa-links .btn, .copy-status, .santa .field-err { overflow: hidden; overflow: clip; overflow-clip-margin: .25em; }
 
 /* inner pages */
 /* Card grids that never end on one lone card. fit4: full-width lists; fit3: lane samples, finder and search results.

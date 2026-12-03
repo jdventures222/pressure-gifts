@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<title>Secret Santa name draw with private links | Pressure Gifts</title>
+<meta name="description" content="A free Secret Santa name draw. Type the names, pick the spending limit, and send each person a private link to their match and gift ideas at that limit.">
+<link rel="canonical" href="https://gifts.pressure.bar/secret-santa/">
+<meta property="og:url" content="https://gifts.pressure.bar/secret-santa/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pressure Gifts">
+<meta property="og:title" content="Secret Santa name draw with private links | Pressure Gifts">
+<meta property="og:description" content="A free Secret Santa name draw. Type the names, pick the spending limit, and send each person a private link to their match and gift ideas at that limit.">
+<meta property="og:image" content="https://gifts.pressure.bar/og/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pressure Gifts: gift pressure, handled.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FFFBF5">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css?v=5bd35efeaa">
+<script>document.documentElement.className='js'</script>
+<script src="/assets/site.js?v=807f30f69a" defer></script>
+<script src="/assets/ui.js?v=6d65ba26a2" defer></script>
+<script src="/assets/santa.js?v=ba848c5809" defer></script>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" focusable="false"><symbol id="g-bow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10.5C10.4 6.3 5.2 4.9 4.2 7.3s3.3 4.1 7.8 3.2zM12 10.5c1.6-4.2 6.8-5.6 7.8-3.2s-3.3 4.1-7.8 3.2zM12 10.5l-3.6 8M12 10.5l3.6 8"/><circle cx="12" cy="10.5" r="1.5"/></symbol><symbol id="g-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3.5c.7 4.6 2.4 6.3 7 7-4.6.7-6.3 2.4-7 7-.7-4.6-2.4-6.3-7-7 4.6-.7 6.3-2.4 7-7zM18.5 15c.3 1.9 1 2.6 2.9 2.9-1.9.3-2.6 1-2.9 2.9-.3-1.9-1-2.6-2.9-2.9 1.9-.3 2.6-1 2.9-2.9z"/></symbol></svg><a class="skip" href="#main">Skip to content</a>
+<div class="strip"><div class="wrap"><span>We earn a commission when you buy through our links.</span> <a href="/about/">How this works</a></div></div>
+<header class="site"><div class="wrap bar">
+<a class="brand" href="/"><span class="mark"><svg class="i" aria-hidden="true" focusable="false"><use href="#g-bow"/></svg></span><span class="word">Pressure <b>Gifts</b></span></a>
+<nav aria-label="Main"><ul><li><a href="/gift-exchange/" aria-current="true">Gift exchange</a></li><li><a href="/toys/">Toys</a></li><li><a href="/kitchen/">Kitchen</a></li><li><a href="/finder/">Gift finder</a></li><li><a href="/gift-exchange/best/">Best gifts</a></li></ul></nav>
+<a class="cta-pill" href="/#today-picks"><svg class="i" aria-hidden="true" focusable="false"><use href="#g-spark"/></svg>Today's picks</a>
+</div></header>
+<main id="main">
+<div class="page-head"><div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/gift-exchange/">Gift exchange</a></li><li><span aria-current="page">Secret Santa draw</span></li></ol></nav><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://gifts.pressure.bar/"},{"@type":"ListItem","position":2,"name":"Gift exchange","item":"https://gifts.pressure.bar/gift-exchange/"},{"@type":"ListItem","position":3,"name":"Secret Santa draw","item":"https://gifts.pressure.bar/secret-santa/"}]}</script><h1>Draw names for Secret Santa</h1><p class="lede">Type the names and the limit. Each person gets a private link that shows only their match and gift ideas at the limit, so nobody has to post a thing. Names stay inside the links, and our site never receives or stores them.</p></div></div><div class="zone alt"><div class="wrap"><div id="santa" class="santa" data-bands="10 15 20 25 30 50"><form id="santa-form" novalidate>
+<label for="santa-names">Names, one per line</label><p class="helper" id="santa-names-help">3 to 40 people. Each name has to be different, so add a last initial for two people with the same name.</p>
+<textarea id="santa-names" rows="8" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="Avery&#10;Jordan&#10;Sam" aria-describedby="santa-names-help santa-names-err"></textarea><p class="field-err" id="santa-names-err"></p>
+<label for="santa-limit">Spending limit</label><select id="santa-limit" aria-describedby="santa-limit-err"><option value="">Pick a limit</option><option value="10">$10</option><option value="15">$15</option><option value="20">$20</option><option value="25">$25</option><option value="30">$30</option><option value="50">$50</option></select><p class="field-err" id="santa-limit-err"></p>
+<button type="submit" id="santa-draw" class="btn btn-primary">Draw names</button></form><div id="santa-out" class="santa-out"></div></div>
+<noscript><p>The draw needs JavaScript. Nothing typed here leaves this page.</p></noscript></div></div>
+</main>
+<footer class="site"><div class="wrap">
+<div class="f-top"><a class="brand" href="/"><span class="mark"><svg class="i" aria-hidden="true" focusable="false"><use href="#g-bow"/></svg></span><span class="word">Pressure <b>Gifts</b></span></a><ul class="f-links"><li><a href="/gift-exchange/">Gift exchange</a></li><li><a href="/toys/">Toys</a></li><li><a href="/kitchen/">Kitchen</a></li><li><a href="/finder/">Gift finder</a></li><li><a href="/secret-santa/">Secret Santa draw</a></li><li><a href="/search/">Search</a></li><li><a href="/about/">About</a></li></ul></div>
+<p>As an Amazon Associate we earn from qualifying purchases.</p>
+<p>Amazon sets every price and it can change, so check the listing before you buy.</p>
+<p class="f-small">&copy; 2026 Pressure Gifts</p>
+</div></footer>
+</body>
+</html>
